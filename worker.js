@@ -204,6 +204,7 @@ const HTML = `<!DOCTYPE html>
     <p>好名租 haomingzu.com · 二级域名出租与域名导购</p>
     <p>联系与投诉：<a href="mailto:admin@haomingzu.com">admin@haomingzu.com</a></p>
     <p>爱发电：<a href="https://afdian.com/a/haomingzu">afdian.com/a/haomingzu</a></p>
+    <p><a href="/privacy">隐私政策</a> · <a href="/terms">服务条款</a></p>
     <p>请合规使用，违规将按合规说明处理。© 2026 haomingzu.com</p>
   </div>
 </footer>
@@ -282,9 +283,62 @@ const HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
+const PAGE_CSS = "body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;max-width:820px;margin:0 auto;padding:32px 18px 48px;line-height:1.8;color:#1a1d26}h1{font-size:26px}h2{font-size:18px;margin-top:26px}p,li{font-size:15px;color:#333}footer{margin-top:40px;font-size:13px;color:#666}a{color:#2563eb}";
+function page(title, body){
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} — 好名租 haomingzu.com</title><meta name="robots" content="index,follow"><style>${PAGE_CSS}</style></head><body><h1>${title}</h1><p>更新日期：2026年12月23日</p>${body}<footer><a href="/">返回首页</a> · 联系：admin@haomingzu.com · © 2026 haomingzu.com</footer></body></html>`;
+}
+const PRIVACY = page("隐私政策", `
+<p>好名租（haomingzu.com）重视你的隐私。本政策说明我们收集什么、为什么收集、如何保护。</p>
+<h2>我们收集的信息</h2>
+<ul>
+<li><strong>账号信息：</strong>注册/开通时提供的邮箱地址，用于开通、续费提醒与违规通知。</li>
+<li><strong>域名与解析信息：</strong>你租用的二级域名、解析记录、NS 委托信息，用于提供解析服务与合规巡查。</li>
+<li><strong>付款信息：</strong>通过爱发电等第三方平台付款时，我们只收到订单号、金额与付款状态，不收集、不保存你的银行卡或支付密码。</li>
+<li><strong>日志信息：</strong>访问本站时的 IP、浏览器类型、访问时间等基础日志，用于安全防护与故障排查。</li>
+</ul>
+<h2>信息用途</h2>
+<ul><li>开通、续费、到期提醒与客服支持；</li><li>合规巡查：检测钓鱼、赌博、色情等违规用途，保护域名与用户安全；</li><li>处理投诉、申诉与有关部门的合法要求。</li></ul>
+<h2>信息共享</h2>
+<p>我们不出售你的个人信息。仅在以下情形共享必要信息：为提供服务必需的服务商（如 Cloudflare 解析、爱发电收款）；法律法规要求或有关部门依法提出要求时；处理违规投诉所必需时。</p>
+<h2>Cookie</h2>
+<p>本站仅使用维持登录与安全所必需的 Cookie，不用于广告追踪。</p>
+<h2>数据保留与删除</h2>
+<p>账号与域名信息在服务期间保留；服务终止后按合理期限删除或匿名化。你可邮件 admin@haomingzu.com 申请查询、更正或删除你的个人信息，我们将在 15 个工作日内处理。</p>
+<h2>未成年人</h2>
+<p>本服务面向成年人。未满 18 周岁请勿注册租用。</p>
+<h2>政策变更</h2>
+<p>本政策更新后在本页公布，重大变更将通过邮箱通知。</p>`);
+const TERMS = page("服务条款", `
+<p>租用好名租二级域名即视为同意本条款。</p>
+<h2>服务内容</h2>
+<p>本站出租 .yunzu.de、.haoming.uk、.haomingzu.top 下的二级域名，提供解析版（面板管理记录）与 NS版（NS 委托）。二级域名所有权归本站，租用者获得租期内的独占使用权。本服务不提供 ICP 备案，解析须指向中国大陆以外服务器。</p>
+<h2>价格与续费</h2>
+<p>解析版 ¥9.9/年、NS版 ¥19.9/年、短名 ¥99–299/年，以开通时站内价格为准。到期前发送提醒；过期未续费暂停解析，保留期后释放名字。续费同价（价格调整提前公告）。</p>
+<h2>合规使用</h2>
+<ul>
+<li>禁止赌博、色情、诈骗、钓鱼仿冒、侵犯知识产权、垃圾信息及其他违法用途；</li>
+<li>本站实行自动巡查 + 人工审核（保留/品牌词拦截、内容巡查、威胁情报比对）；</li>
+<li>疑似违规先警告限期整改；逾期或重复违规封号、删除解析、不退款；</li>
+<li>钓鱼诈骗、赌博等严重违法一经确认立即停解析并保留证据配合有关部门；</li>
+<li>域名下内容的法律责任由租用者承担。</li>
+</ul>
+<h2>退款</h2>
+<p>域名一经开通即占用库存，原则上不退款；因本站原因无法提供服务的，按剩余期限比例退款。违规封号不退款。</p>
+<h2>服务可用性</h2>
+<p>我们尽力保障解析稳定，但不对第三方 DNS、网络或不可抗力导致的中断承担赔偿责任；计划维护提前公告。</p>
+<h2>投诉与申诉</h2>
+<p>违规举报或误判申诉：admin@haomingzu.com，24 小时内处理。误判恢复并顺延租期。</p>
+<h2>条款变更</h2>
+<p>本条款更新后在本页公布，继续使用视为同意。</p>`);
+
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === "/privacy" || url.pathname === "/terms") {
+      return new Response(url.pathname === "/privacy" ? PRIVACY : TERMS, {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" },
+      });
+    }
     if (url.pathname !== "/" && url.pathname !== "/index.html") {
       return new Response("Not Found", {
         status: 404,
