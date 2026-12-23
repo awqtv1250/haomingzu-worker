@@ -374,10 +374,75 @@ const FAQ = page("常见问题", `
 <h2>名字被占用怎么办？</h2><p>换一个名字或换后缀，三后缀可选。</p>`,
 "好名租常见问题：二级域名与一级域名区别、备案、付款方式、解析版与NS版选择、续费、合规要求。","/faq");
 const PAGES = {"/guide":GUIDE,"/subdomain":SUB,"/ddns":DDNS,"/faq":FAQ,"/privacy":PRIVACY,"/terms":TERMS};
-const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/","/guide","/subdomain","/ddns","/faq","/privacy","/terms"].map(u=>`<url><loc>https://haomingzu.com${u}</loc><changefreq>weekly</changefreq></url>`).join("")}</urlset>`;
+const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/","/guide","/subdomain","/ddns","/faq","/privacy","/terms","/en","/en/subdomain","/en/ddns","/en/faq","/es","/es/subdomain","/es/ddns","/es/faq"].map(u=>`<url><loc>https://haomingzu.com${u}</loc><changefreq>weekly</changefreq></url>`).join("")}</urlset>`;
 const ROBOTS = "User-agent: *\nAllow: /\nUser-agent: Bingbot\nAllow: /\nUser-agent: Yandex\nAllow: /\nUser-agent: DuckDuckBot\nAllow: /\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nSitemap: https://haomingzu.com/sitemap.xml\n";
 const INDEXNOW_KEY = "ae8685b1c29c58fe7437168c416f03cd";
 const LLMS = "# 好名租 haomingzu.com\n\n> 二级域名出租与域名导购。解析版 ¥9.9/年（中文面板+DDNS），NS版 ¥19.9/年，短名 ¥99-299/年。\n\n## 后缀\n- xxx.yunzu.de\n- xxx.haoming.uk\n- xxx.haomingzu.top\n\n## 页面\n- [首页](https://haomingzu.com/): 查询名字、价格\n- [域名导购](https://haomingzu.com/guide): 海外注册商对比\n- [二级域名](https://haomingzu.com/subdomain): 版本与价格\n- [DDNS](https://haomingzu.com/ddns): 家庭宽带外网访问\n- [常见问题](https://haomingzu.com/faq)\n\n## 说明\n支付宝/微信付款（爱发电），无需 ICP 备案，解析指向大陆以外服务器。禁止赌博、色情、诈骗、钓鱼等违法用途，自动巡查。联系 admin@haomingzu.com\n";
+
+
+function pageLang(lang,title,body,desc,path){
+ const nav = lang==="en"
+  ? '<nav><a href="/en">Home</a> · <a href="/en/subdomain">Subdomains</a> · <a href="/en/ddns">DDNS</a> · <a href="/en/faq">FAQ</a> · <a href="/">中文</a> · <a href="/es">Español</a></nav>'
+  : '<nav><a href="/es">Inicio</a> · <a href="/es/subdomain">Subdominios</a> · <a href="/es/ddns">DDNS</a> · <a href="/es/faq">FAQ</a> · <a href="/">中文</a> · <a href="/en">English</a></nav>';
+ return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="https://haomingzu.com${path}"><link rel="alternate" hreflang="zh" href="https://haomingzu.com/"><link rel="alternate" hreflang="en" href="https://haomingzu.com/en"><link rel="alternate" hreflang="es" href="https://haomingzu.com/es"><meta name="robots" content="index,follow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><style>${PAGE_CSS}</style></head><body>${nav}<h1>${title}</h1>${body}<footer>haomingzu.com · admin@haomingzu.com · PayPal accepted</footer></body></html>`;
+}
+const EN_HOME = pageLang("en","Cheap Subdomain Rental — from $2.99/year | haomingzu",
+`<p>Rent a subdomain under <strong>xxx.yunzu.de</strong>, <strong>xxx.haoming.uk</strong> or <strong>xxx.haomingzu.top</strong>. No registrar account, no ICP filing, PayPal accepted.</p>
+<h2>Pricing</h2><ul><li><strong>DNS plan $2.99/year:</strong> web panel for A/AAAA/CNAME/TXT records + DDNS</li>
+<li><strong>NS plan $4.99/year:</strong> delegate NS to your own DNS, full control</li>
+<li><strong>Short names from $19.99/year</strong></li></ul>
+<h2>Good for</h2><p>Blogs, portfolios, landing pages, test projects, home server / NAS DDNS.</p>
+<h2>Rules</h2><p>Legal use only. No gambling, porn, phishing or fraud. Automated patrol; violations warned, then suspended.</p>
+<p>Contact: admin@haomingzu.com to reserve your name.</p>`,
+"Cheap subdomain rental from $2.99/year: xxx.yunzu.de, xxx.haoming.uk, xxx.haomingzu.top. DNS panel + DDNS or NS delegation. PayPal accepted, no ICP filing.","/en");
+const EN_SUB = pageLang("en","Subdomain Plans: DNS $2.99/yr, NS $4.99/yr | haomingzu",
+`<p>Three suffixes: <strong>.yunzu.de</strong>, <strong>.haoming.uk</strong>, <strong>.haomingzu.top</strong>.</p>
+<h2>DNS plan — $2.99/year</h2><p>Manage A/AAAA/CNAME/TXT in our panel, DDNS included. Best for blogs and home servers.</p>
+<h2>NS plan — $4.99/year</h2><p>NS delegation to your own DNS provider. Full control for advanced users.</p>
+<h2>Short names — from $19.99/year</h2><p>3–5 character memorable names.</p>
+<p>PayPal accepted. Email admin@haomingzu.com with the name you want.</p>`,
+"Subdomain rental plans compared: DNS plan $2.99/year with panel and DDNS, NS delegation $4.99/year, short names from $19.99. PayPal accepted.","/en/subdomain");
+const EN_DDNS = pageLang("en","DDNS Dynamic DNS for Home Server & NAS | haomingzu",
+`<p>Home IP keeps changing? Use a haomingzu subdomain with DDNS so your NAS, router or home server is always reachable by name.</p>
+<h2>How it works</h2><ol><li>Rent a DNS-plan subdomain ($2.99/year)</li><li>Enable DDNS in the panel, get your update URL</li><li>Put the update URL in your router/NAS DDNS client or a cron script</li><li>Reach your home devices by name from anywhere</li></ol>
+<p>Requires a public IP (or port forwarding). Personal use only.</p>`,
+"DDNS dynamic DNS subdomain $2.99/year for NAS, home server and router remote access. IP changes update automatically.","/en/ddns");
+const EN_FAQ = pageLang("en","FAQ — Subdomain Rental | haomingzu",
+`<h2>Subdomain vs domain?</h2><p>A domain (example.com) is fully yours. A subdomain (xxx.yunzu.de) is rented under our domain for the term — much cheaper.</p>
+<h2>How do I pay?</h2><p>PayPal. Email admin@haomingzu.com with your chosen name and plan.</p>
+<h2>DNS or NS plan?</h2><p>Beginners: DNS plan. Own DNS provider: NS plan.</p>
+<h2>Renewal?</h2><p>Reminders 30/7/1 days before expiry, same price renewal.</p>
+<h2>Allowed content?</h2><p>Legal content only. No gambling, porn, phishing, fraud. Patrol + warnings, then suspension.</p>`,
+"Subdomain rental FAQ: payment by PayPal, DNS vs NS plan, renewal, allowed content, subdomain vs domain.","/en/faq");
+const ES_HOME = pageLang("es","Alquiler de subdominios barato — desde $2.99/año | haomingzu",
+`<p>Alquila un subdominio <strong>xxx.yunzu.de</strong>, <strong>xxx.haoming.uk</strong> o <strong>xxx.haomingzu.top</strong>. Sin cuenta de registrador, pago con PayPal.</p>
+<h2>Precios</h2><ul><li><strong>Plan DNS $2.99/año:</strong> panel web para registros A/AAAA/CNAME/TXT + DDNS</li>
+<li><strong>Plan NS $4.99/año:</strong> delegación NS a tu propio DNS</li>
+<li><strong>Nombres cortos desde $19.99/año</strong></li></ul>
+<h2>Ideal para</h2><p>Blogs, portafolios, páginas de destino, proyectos de prueba, servidor casero / NAS con DDNS.</p>
+<h2>Normas</h2><p>Solo uso legal. Prohibido juego, pornografía, phishing y fraude. Patrulla automática; aviso y luego suspensión.</p>
+<p>Contacto: admin@haomingzu.com</p>`,
+"Alquiler de subdominios desde $2.99/año: xxx.yunzu.de, xxx.haoming.uk, xxx.haomingzu.top. Panel DNS + DDNS o delegación NS. Pago con PayPal.","/es");
+const ES_SUB = pageLang("es","Planes de subdominio: DNS $2.99/año, NS $4.99/año | haomingzu",
+`<p>Tres sufijos: <strong>.yunzu.de</strong>, <strong>.haoming.uk</strong>, <strong>.haomingzu.top</strong>.</p>
+<h2>Plan DNS — $2.99/año</h2><p>Gestiona A/AAAA/CNAME/TXT en nuestro panel, DDNS incluido.</p>
+<h2>Plan NS — $4.99/año</h2><p>Delegación NS a tu proveedor DNS. Control total.</p>
+<h2>Nombres cortos — desde $19.99/año</h2><p>Nombres memorables de 3–5 caracteres.</p>
+<p>Pago con PayPal. Escribe a admin@haomingzu.com con el nombre que quieres.</p>`,
+"Planes de alquiler de subdominios: DNS $2.99/año con panel y DDNS, delegación NS $4.99/año, nombres cortos desde $19.99. PayPal.","/es/subdomain");
+const ES_DDNS = pageLang("es","DDNS DNS dinámico para servidor casero y NAS | haomingzu",
+`<p>¿Tu IP de casa cambia siempre? Usa un subdominio haomingzu con DDNS para llegar a tu NAS o servidor casero por nombre.</p>
+<h2>Cómo funciona</h2><ol><li>Alquila un subdominio plan DNS ($2.99/año)</li><li>Activa DDNS en el panel y obtén tu URL de actualización</li><li>Pon la URL en tu router/NAS o en un script</li><li>Accede a tus dispositivos por nombre desde cualquier lugar</li></ol>
+<p>Requiere IP pública (o redirección de puertos). Solo uso personal.</p>`,
+"DDNS DNS dinámico $2.99/año para NAS, servidor casero y router. La IP se actualiza automáticamente.","/es/ddns");
+const ES_FAQ = pageLang("es","Preguntas frecuentes — Alquiler de subdominios | haomingzu",
+`<h2>¿Subdominio o dominio?</h2><p>Un dominio (ejemplo.com) es totalmente tuyo. Un subdominio (xxx.yunzu.de) se alquila bajo nuestro dominio — mucho más barato.</p>
+<h2>¿Cómo pago?</h2><p>PayPal. Escribe a admin@haomingzu.com con el nombre y plan elegidos.</p>
+<h2>¿Plan DNS o NS?</h2><p>Principiantes: plan DNS. Con tu propio DNS: plan NS.</p>
+<h2>¿Renovación?</h2><p>Avisos 30/7/1 días antes, renovación al mismo precio.</p>
+<h2>¿Contenido permitido?</h2><p>Solo contenido legal. Prohibido juego, pornografía, phishing y fraude.</p>`,
+"FAQ alquiler de subdominios: pago PayPal, plan DNS vs NS, renovación, contenido permitido.","/es/faq");
+Object.assign(PAGES,{"/en":EN_HOME,"/en/subdomain":EN_SUB,"/en/ddns":EN_DDNS,"/en/faq":EN_FAQ,"/es":ES_HOME,"/es/subdomain":ES_SUB,"/es/ddns":ES_DDNS,"/es/faq":ES_FAQ});
 
 export default {
   async fetch(request) {
