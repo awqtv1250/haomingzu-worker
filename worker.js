@@ -375,7 +375,8 @@ const FAQ = page("常见问题", `
 "好名租常见问题：二级域名与一级域名区别、备案、付款方式、解析版与NS版选择、续费、合规要求。","/faq");
 const PAGES = {"/guide":GUIDE,"/subdomain":SUB,"/ddns":DDNS,"/faq":FAQ,"/privacy":PRIVACY,"/terms":TERMS};
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/","/guide","/subdomain","/ddns","/faq","/privacy","/terms"].map(u=>`<url><loc>https://haomingzu.com${u}</loc><changefreq>weekly</changefreq></url>`).join("")}</urlset>`;
-const ROBOTS = "User-agent: *\nAllow: /\nSitemap: https://haomingzu.com/sitemap.xml\n";
+const ROBOTS = "User-agent: *\nAllow: /\nUser-agent: Bingbot\nAllow: /\nUser-agent: Yandex\nAllow: /\nUser-agent: DuckDuckBot\nAllow: /\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nSitemap: https://haomingzu.com/sitemap.xml\n";
+const INDEXNOW_KEY = "ae8685b1c29c58fe7437168c416f03cd";
 const LLMS = "# 好名租 haomingzu.com\n\n> 二级域名出租与域名导购。解析版 ¥9.9/年（中文面板+DDNS），NS版 ¥19.9/年，短名 ¥99-299/年。\n\n## 后缀\n- xxx.yunzu.de\n- xxx.haoming.uk\n- xxx.haomingzu.top\n\n## 页面\n- [首页](https://haomingzu.com/): 查询名字、价格\n- [域名导购](https://haomingzu.com/guide): 海外注册商对比\n- [二级域名](https://haomingzu.com/subdomain): 版本与价格\n- [DDNS](https://haomingzu.com/ddns): 家庭宽带外网访问\n- [常见问题](https://haomingzu.com/faq)\n\n## 说明\n支付宝/微信付款（爱发电），无需 ICP 备案，解析指向大陆以外服务器。禁止赌博、色情、诈骗、钓鱼等违法用途，自动巡查。联系 admin@haomingzu.com\n";
 
 export default {
@@ -388,6 +389,7 @@ export default {
     }
     if (url.pathname === "/sitemap.xml") return new Response(SITEMAP, {headers:{"content-type":"application/xml; charset=utf-8"}});
     if (url.pathname === "/robots.txt") return new Response(ROBOTS, {headers:{"content-type":"text/plain; charset=utf-8"}});
+    if (url.pathname === "/" + INDEXNOW_KEY + ".txt") return new Response(INDEXNOW_KEY, {headers:{"content-type":"text/plain"}});
     if (url.pathname === "/llms.txt") return new Response(LLMS, {headers:{"content-type":"text/plain; charset=utf-8"}});
     if (url.pathname !== "/" && url.pathname !== "/index.html") {
       return new Response("Not Found", {
