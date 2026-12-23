@@ -77,7 +77,7 @@ const HTML = `<!DOCTYPE html>
     .search-row select { flex: 1 1 100%; }
   }
 </style>
-</head>
+<link rel="canonical" href="https://haomingzu.com/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"好名租","url":"https://haomingzu.com/","description":"二级域名出租与域名导购，解析版 ¥9.9/年，NS版 ¥19.9/年"}</script></head>
 <body>
 <header>
   <div class="wrap">
@@ -284,8 +284,8 @@ const HTML = `<!DOCTYPE html>
 </html>`;
 
 const PAGE_CSS = "body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;max-width:820px;margin:0 auto;padding:32px 18px 48px;line-height:1.8;color:#1a1d26}h1{font-size:26px}h2{font-size:18px;margin-top:26px}p,li{font-size:15px;color:#333}footer{margin-top:40px;font-size:13px;color:#666}a{color:#2563eb}";
-function page(title, body){
-  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} — 好名租 haomingzu.com</title><meta name="robots" content="index,follow"><style>${PAGE_CSS}</style></head><body><h1>${title}</h1><p>更新日期：2026年12月23日</p>${body}<footer><a href="/">返回首页</a> · 联系：admin@haomingzu.com · © 2026 haomingzu.com</footer></body></html>`;
+function page(title, body, desc, path){
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} — 好名租 haomingzu.com</title><meta name="description" content="${desc||title}"><link rel="canonical" href="https://haomingzu.com${path||"/"}"><meta name="robots" content="index,follow"><meta property="og:title" content="${title} — 好名租"><meta property="og:description" content="${desc||title}"><meta property="og:url" content="https://haomingzu.com${path||"/"}"><style>${PAGE_CSS}</style></head><body><h1>${title}</h1><p>更新日期：2026年12月23日</p>${body}<nav><a href="/">首页</a> · <a href="/guide">域名导购</a> · <a href="/subdomain">二级域名</a> · <a href="/ddns">DDNS</a> · <a href="/faq">常见问题</a></nav><footer><a href="/">返回首页</a> · 联系：admin@haomingzu.com · © 2026 haomingzu.com</footer></body></html>`;
 }
 const PRIVACY = page("隐私政策", `
 <p>好名租（haomingzu.com）重视你的隐私。本政策说明我们收集什么、为什么收集、如何保护。</p>
@@ -331,14 +331,64 @@ const TERMS = page("服务条款", `
 <h2>条款变更</h2>
 <p>本条款更新后在本页公布，继续使用视为同意。</p>`);
 
+
+const GUIDE = page("域名导购：海外域名注册怎么选", `
+<p>想注册自己的域名（一级域名），又不想备案、想用支付宝付款？海外注册商是常见选择。好名租整理各家价格与优缺点，帮你选对。</p>
+<h2>为什么选海外注册商</h2>
+<ul><li>无需 ICP 备案即可解析到海外服务器；</li><li>国际后缀（.com/.de/.uk/.top 等）无需实名；</li><li>部分支持支付宝/RMB 付款。</li></ul>
+<h2>Spaceship</h2>
+<p>Namecheap 旗下品牌，ICANN 认证注册商，支持支付宝付款。.de 约 US$3.95/年、.uk 约 US$5.42/年、普通 .top 首年约 US$1.40/续费 US$3.85（价格以官网为准）。注意：热门词可能是 Premium 高价名，结账前逐个核对。</p>
+<p><a href="https://www.spaceship.com/" rel="nofollow sponsored">前往 Spaceship 注册域名</a>（推广链接筹备中）</p>
+<h2>先租后买</h2>
+<p>还没想好名字？先在本站租 <a href="/subdomain">二级域名</a> ¥9.9/年起练手，项目跑通再买一级域名，成本最低。</p>
+<h2>选后缀建议</h2>
+<ul><li>品牌站：.com 最稳；</li><li>便宜练手：.de / .uk / .top 续费便宜；</li><li>避开首年便宜续费暴涨的后缀（如部分 .xyz/.icu）。</li></ul>`,
+"海外域名注册导购：Spaceship 等注册商价格对比，支付宝付款、无需备案，.de/.uk/.top 便宜后缀推荐，先租二级域名后买一级域名。","/guide");
+const SUB = page("二级域名出租：¥9.9/年起", `
+<p>好名租出租三个后缀的二级域名：<strong>xxx.yunzu.de</strong>、<strong>xxx.haoming.uk</strong>、<strong>xxx.haomingzu.top</strong>。</p>
+<h2>两种版本</h2>
+<ul><li><strong>解析版 ¥9.9/年：</strong>中文面板管理 A/AAAA/CNAME/TXT 记录，支持 DDNS，适合博客、导航站、个人主页；</li>
+<li><strong>NS版 ¥19.9/年：</strong>NS 委托到你自己的 DNS，完全自主管理，适合进阶用户；</li>
+<li><strong>短名 ¥99–299/年：</strong>3–5 字符好记短名。</li></ul>
+<h2>适合谁</h2>
+<p>个人博客、作品集、导航页、测试项目、NAS/家庭服务器 DDNS。不用注册商账号、不用备案、支付宝/微信付款。</p>
+<h2>合规要求</h2>
+<p>禁止赌博、色情、诈骗、钓鱼等违法用途，本站自动巡查，违规警告后封号，严重违法立即停解析。详见<a href="/terms">服务条款</a>。</p>
+<p><a href="/">立即查询名字是否可用</a></p>`,
+"二级域名出租 ¥9.9/年起：.yunzu.de/.haoming.uk/.haomingzu.top 三后缀，解析版中文面板+DDNS，NS版自主管理，支付宝微信付款，无需备案。","/subdomain");
+const DDNS = page("DDNS 动态域名：家庭宽带/NAS 外网访问", `
+<p>家里宽带 IP 经常变，NAS、软路由、监控想从外网访问？用好名租解析版二级域名 + DDNS，IP 变了自动更新解析。</p>
+<h2>怎么用</h2>
+<ol><li>租一个解析版二级域名（¥9.9/年）；</li><li>在面板开启 DDNS，拿到更新地址；</li><li>路由器/NAS 的 DDNS 客户端填入更新地址，或用脚本定时请求；</li><li>外网用你的二级域名访问家里设备。</li></ol>
+<h2>注意</h2>
+<ul><li>需要公网 IP（或配合端口转发）；大内网 IP 需先向运营商申请公网 IP；</li><li>只用于自己的设备，禁止对外提供违法服务。</li></ul>
+<p><a href="/subdomain">查看解析版价格</a></p>`,
+"DDNS 动态域名解析：二级域名 ¥9.9/年，家庭宽带/NAS/软路由外网访问，IP 变化自动更新，中文面板。","/ddns");
+const FAQ = page("常见问题", `
+<h2>二级域名和一级域名有什么区别？</h2><p>一级域名如 example.com 你完全拥有；二级域名如 xxx.yunzu.de 是租用本站域名下的名字，租期内独占使用，价格便宜得多。</p>
+<h2>需要备案吗？</h2><p>不需要。本站不提供 ICP 备案，解析指向中国大陆以外服务器即可。</p>
+<h2>怎么付款？</h2><p>支付宝、微信（经爱发电）。付款后联系开通。</p>
+<h2>解析版和 NS版选哪个？</h2><p>新手选解析版（面板+DDNS）；想自己管 DNS 选 NS版。</p>
+<h2>到期怎么办？</h2><p>提前 30/7/1 天邮件提醒，续费同价；过期暂停解析，保留期后释放。</p>
+<h2>能做违法内容吗？</h2><p>不能。赌博、色情、诈骗、钓鱼一律禁止，巡查发现警告/封号/立即停解析。</p>
+<h2>名字被占用怎么办？</h2><p>换一个名字或换后缀，三后缀可选。</p>`,
+"好名租常见问题：二级域名与一级域名区别、备案、付款方式、解析版与NS版选择、续费、合规要求。","/faq");
+const PAGES = {"/guide":GUIDE,"/subdomain":SUB,"/ddns":DDNS,"/faq":FAQ,"/privacy":PRIVACY,"/terms":TERMS};
+const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/","/guide","/subdomain","/ddns","/faq","/privacy","/terms"].map(u=>`<url><loc>https://haomingzu.com${u}</loc><changefreq>weekly</changefreq></url>`).join("")}</urlset>`;
+const ROBOTS = "User-agent: *\nAllow: /\nSitemap: https://haomingzu.com/sitemap.xml\n";
+const LLMS = "# 好名租 haomingzu.com\n\n> 二级域名出租与域名导购。解析版 ¥9.9/年（中文面板+DDNS），NS版 ¥19.9/年，短名 ¥99-299/年。\n\n## 后缀\n- xxx.yunzu.de\n- xxx.haoming.uk\n- xxx.haomingzu.top\n\n## 页面\n- [首页](https://haomingzu.com/): 查询名字、价格\n- [域名导购](https://haomingzu.com/guide): 海外注册商对比\n- [二级域名](https://haomingzu.com/subdomain): 版本与价格\n- [DDNS](https://haomingzu.com/ddns): 家庭宽带外网访问\n- [常见问题](https://haomingzu.com/faq)\n\n## 说明\n支付宝/微信付款（爱发电），无需 ICP 备案，解析指向大陆以外服务器。禁止赌博、色情、诈骗、钓鱼等违法用途，自动巡查。联系 admin@haomingzu.com\n";
+
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    if (url.pathname === "/privacy" || url.pathname === "/terms") {
-      return new Response(url.pathname === "/privacy" ? PRIVACY : TERMS, {
+    if (PAGES[url.pathname]) {
+      return new Response(PAGES[url.pathname], {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" },
       });
     }
+    if (url.pathname === "/sitemap.xml") return new Response(SITEMAP, {headers:{"content-type":"application/xml; charset=utf-8"}});
+    if (url.pathname === "/robots.txt") return new Response(ROBOTS, {headers:{"content-type":"text/plain; charset=utf-8"}});
+    if (url.pathname === "/llms.txt") return new Response(LLMS, {headers:{"content-type":"text/plain; charset=utf-8"}});
     if (url.pathname !== "/" && url.pathname !== "/index.html") {
       return new Response("Not Found", {
         status: 404,
