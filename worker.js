@@ -9,7 +9,7 @@ const HTML = `<!DOCTYPE html>
 <title>好名租 haomingzu.com — 二级域名出租与域名导购</title>
 <meta name="description" content="好名租提供 xxx.yunzu.de、xxx.haoming.uk、xxx.haomingzu.top 二级域名出租：解析版 ¥9.9/年、NS版 ¥19.9/年、短名 ¥99–299/年，中文面板、DDNS、合规巡查。另有 Spaceship 等海外域名注册导购。">
 <meta name="keywords" content="二级域名,子域名出租,haomingzu,域名导购,Spaceship,DDNS,NS托管">
-<link rel="canonical" href="https://haomingzu.com/">
+<meta name="google-site-verification" content="IHvLH0yjsnTYIwHkH76lW5b4bez8pvnEerDKXuz0qXk"><link rel="canonical" href="https://haomingzu.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="好名租 haomingzu.com — 二级域名出租">
 <meta property="og:description" content="解析版 ¥9.9/年，NS版 ¥19.9/年。三后缀可选：.yunzu.de / .haoming.uk / .haomingzu.top。">
