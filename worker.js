@@ -200,7 +200,7 @@ const HTML = `<!DOCTYPE html>
   </section>
   <section>
     <h2>同名邮箱加购</h2>
-    <p>租 xxx.yunzu.de，可加购 xxx@yunzu.de 同名邮箱：收件版 ¥4.9/年（转发收信），收发版 ¥39/年（能收能发）。域名违规，邮箱一起封。<a href="/email">邮箱详情</a></p>
+    <p>租 xxx.yunzu.de，可加购 xxx@yunzu.de 同名邮箱：收件版 ¥9.9/年（转发收信），收发版 ¥39/年（能收能发）。域名违规，邮箱一起封。<a href="/email">邮箱详情</a></p>
   </section>
 </main>
 
@@ -327,7 +327,7 @@ const TERMS = page("服务条款", `
 <li>钓鱼诈骗、赌博等严重违法一经确认立即停解析并保留证据配合有关部门；</li>
 <li>域名下内容的法律责任由租用者承担。</li>
 </ul>
-<h2>同名邮箱</h2><p>租户可加购与二级域名同名的邮箱（收件版 ¥4.9/年、收发版 ¥39/年）。禁止垃圾邮件、诈骗、钓鱼；域名违规邮箱一起封停，邮箱违规域名同理，不退款。</p><h2>退款</h2>
+<h2>同名邮箱</h2><p>租户可加购与二级域名同名的邮箱（收件版 ¥9.9/年、收发版 ¥39/年）。禁止垃圾邮件、诈骗、钓鱼；域名违规邮箱一起封停，邮箱违规域名同理，不退款。</p><h2>退款</h2>
 <p>域名一经开通即占用库存，原则上不退款；因本站原因无法提供服务的，按剩余期限比例退款。违规封号不退款。</p>
 <h2>服务可用性</h2>
 <p>我们尽力保障解析稳定，但不对第三方 DNS、网络或不可抗力导致的中断承担赔偿责任；计划维护提前公告。</p>
@@ -450,9 +450,9 @@ const ES_FAQ = pageLang("es","Preguntas frecuentes — Alquiler de subdominios |
 Object.assign(PAGES,{"/en":EN_HOME,"/en/subdomain":EN_SUB,"/en/ddns":EN_DDNS,"/en/faq":EN_FAQ,"/es":ES_HOME,"/es/subdomain":ES_SUB,"/es/ddns":ES_DDNS,"/es/faq":ES_FAQ});
 
 
-const EMAIL = page("同名邮箱：收件版 ¥4.9/年，收发版 ¥39/年", `
+const EMAIL = page("同名邮箱：收件版 ¥9.9/年，收发版 ¥39/年", `
 <p>租二级域名可加购同名邮箱：租 <strong>xxx.yunzu.de</strong>，邮箱就是 <strong>xxx@yunzu.de</strong>（.haoming.uk / .haomingzu.top 同理）。一个名字，域名邮箱一体。</p>
-<h2>收件版 ¥4.9/年</h2>
+<h2>收件版 ¥9.9/年</h2>
 <p>邮件转发到你自己的邮箱（QQ/Gmail 等），只能收不能发。适合注册账号、收通知、对外留联系方式，保护真实邮箱。</p>
 <h2>收发版 ¥39/年</h2>
 <p>能收能发，面板写信发送，每日发信额度 50 封。适合个人品牌、小团队对外联系。</p>
@@ -462,7 +462,7 @@ const EMAIL = page("同名邮箱：收件版 ¥4.9/年，收发版 ¥39/年", `
 <li>域名违规，邮箱一起封停，不退款；邮箱违规同理；</li>
 <li>收发版新开先审核，发信额度不可转让。</li></ul>
 <p><a href="/subdomain">先选二级域名</a>，开通时加购邮箱。</p>`,
-"同名邮箱加购：租 xxx.yunzu.de 配 xxx@yunzu.de，收件版 ¥4.9/年转发收信，收发版 ¥39/年能收能发，域名违规邮箱一起封。","/email");
+"同名邮箱加购：租 xxx.yunzu.de 配 xxx@yunzu.de，收件版 ¥9.9/年转发收信，收发版 ¥39/年能收能发，域名违规邮箱一起封。","/email");
 Object.assign(PAGES,{"/email":EMAIL});
 
 export default {
