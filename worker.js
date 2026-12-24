@@ -145,6 +145,11 @@ const HTML = `<!DOCTYPE html>
   </section>
 
   <section>
+    <h2>同名邮箱加购</h2>
+    <p>租 xxx.yunzu.de，可加购 xxx@yunzu.de 同名邮箱：收件版 ¥9.9/年（转发收信），收发版 ¥39/年（能收能发）。域名违规，邮箱一起封。<a href="/email">邮箱详情</a></p>
+  </section>
+
+  <section>
     <h2>想要自己的一级域名？</h2>
     <div class="grid">
       <div class="guide-card">
@@ -197,10 +202,6 @@ const HTML = `<!DOCTYPE html>
       <summary>什么时候正式开通？</summary>
       <p>正式开通筹备中，当前页面查询为演示。有意向可先邮件 admin@haomingzu.com 预留名字，开通时优先通知。</p>
     </details>
-  </section>
-  <section>
-    <h2>同名邮箱加购</h2>
-    <p>租 xxx.yunzu.de，可加购 xxx@yunzu.de 同名邮箱：收件版 ¥9.9/年（转发收信），收发版 ¥39/年（能收能发）。域名违规，邮箱一起封。<a href="/email">邮箱详情</a></p>
   </section>
 </main>
 
