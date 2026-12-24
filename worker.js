@@ -198,6 +198,10 @@ const HTML = `<!DOCTYPE html>
       <p>正式开通筹备中，当前页面查询为演示。有意向可先邮件 admin@haomingzu.com 预留名字，开通时优先通知。</p>
     </details>
   </section>
+  <section>
+    <h2>同名邮箱加购</h2>
+    <p>租 xxx.yunzu.de，可加购 xxx@yunzu.de 同名邮箱：收件版 ¥4.9/年（转发收信），收发版 ¥39/年（能收能发）。域名违规，邮箱一起封。<a href="/email">邮箱详情</a></p>
+  </section>
 </main>
 
 <footer>
@@ -205,7 +209,7 @@ const HTML = `<!DOCTYPE html>
     <p>好名租 haomingzu.com · 二级域名出租与域名导购</p>
     <p>联系与投诉：<a href="mailto:admin@haomingzu.com">admin@haomingzu.com</a></p>
     <p>爱发电：<a href="https://afdian.com/a/haomingzu">afdian.com/a/haomingzu</a></p>
-    <p><a href="/privacy">隐私政策</a> · <a href="/terms">服务条款</a></p>
+    <p><a href="/guide">域名导购</a> · <a href="/subdomain">二级域名</a> · <a href="/email">同名邮箱</a> · <a href="/faq">常见问题</a> · <a href="/privacy">隐私政策</a> · <a href="/terms">服务条款</a></p>
     <p>请合规使用，违规将按合规说明处理。© 2026 haomingzu.com</p>
   </div>
 </footer>
