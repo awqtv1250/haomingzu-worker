@@ -323,7 +323,7 @@ const TERMS = page("服务条款", `
 <li>钓鱼诈骗、赌博等严重违法一经确认立即停解析并保留证据配合有关部门；</li>
 <li>域名下内容的法律责任由租用者承担。</li>
 </ul>
-<h2>退款</h2>
+<h2>同名邮箱</h2><p>租户可加购与二级域名同名的邮箱（收件版 ¥4.9/年、收发版 ¥39/年）。禁止垃圾邮件、诈骗、钓鱼；域名违规邮箱一起封停，邮箱违规域名同理，不退款。</p><h2>退款</h2>
 <p>域名一经开通即占用库存，原则上不退款；因本站原因无法提供服务的，按剩余期限比例退款。违规封号不退款。</p>
 <h2>服务可用性</h2>
 <p>我们尽力保障解析稳定，但不对第三方 DNS、网络或不可抗力导致的中断承担赔偿责任；计划维护提前公告。</p>
@@ -375,7 +375,7 @@ const FAQ = page("常见问题", `
 <h2>名字被占用怎么办？</h2><p>换一个名字或换后缀，三后缀可选。</p>`,
 "好名租常见问题：二级域名与一级域名区别、备案、付款方式、解析版与NS版选择、续费、合规要求。","/faq");
 const PAGES = {"/guide":GUIDE,"/subdomain":SUB,"/ddns":DDNS,"/faq":FAQ,"/privacy":PRIVACY,"/terms":TERMS};
-const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/","/guide","/subdomain","/ddns","/faq","/privacy","/terms","/en","/en/subdomain","/en/ddns","/en/faq","/es","/es/subdomain","/es/ddns","/es/faq"].map(u=>`<url><loc>https://haomingzu.com${u}</loc><changefreq>weekly</changefreq></url>`).join("")}</urlset>`;
+const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/","/guide","/subdomain","/ddns","/faq","/privacy","/terms","/en","/en/subdomain","/en/ddns","/en/faq","/es","/es/subdomain","/es/ddns","/es/faq","/email"].map(u=>`<url><loc>https://haomingzu.com${u}</loc><changefreq>weekly</changefreq></url>`).join("")}</urlset>`;
 const ROBOTS = "User-agent: *\nAllow: /\nUser-agent: Bingbot\nAllow: /\nUser-agent: Yandex\nAllow: /\nUser-agent: DuckDuckBot\nAllow: /\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nSitemap: https://haomingzu.com/sitemap.xml\n";
 const INDEXNOW_KEY = "ae8685b1c29c58fe7437168c416f03cd";
 const LLMS = "# 好名租 haomingzu.com\n\n> 二级域名出租与域名导购。解析版 ¥9.9/年（中文面板+DDNS），NS版 ¥19.9/年，短名 ¥99-299/年。\n\n## 后缀\n- xxx.yunzu.de\n- xxx.haoming.uk\n- xxx.haomingzu.top\n\n## 页面\n- [首页](https://haomingzu.com/): 查询名字、价格\n- [域名导购](https://haomingzu.com/guide): 海外注册商对比\n- [二级域名](https://haomingzu.com/subdomain): 版本与价格\n- [DDNS](https://haomingzu.com/ddns): 家庭宽带外网访问\n- [常见问题](https://haomingzu.com/faq)\n\n## 说明\n支付宝/微信付款（爱发电），无需 ICP 备案，解析指向大陆以外服务器。禁止赌博、色情、诈骗、钓鱼等违法用途，自动巡查。联系 admin@haomingzu.com\n";
@@ -444,6 +444,22 @@ const ES_FAQ = pageLang("es","Preguntas frecuentes — Alquiler de subdominios |
 <h2>¿Contenido permitido?</h2><p>Solo contenido legal. Prohibido juego, pornografía, phishing y fraude.</p>`,
 "FAQ alquiler de subdominios: pago PayPal, plan DNS vs NS, renovación, contenido permitido.","/es/faq");
 Object.assign(PAGES,{"/en":EN_HOME,"/en/subdomain":EN_SUB,"/en/ddns":EN_DDNS,"/en/faq":EN_FAQ,"/es":ES_HOME,"/es/subdomain":ES_SUB,"/es/ddns":ES_DDNS,"/es/faq":ES_FAQ});
+
+
+const EMAIL = page("同名邮箱：收件版 ¥4.9/年，收发版 ¥39/年", `
+<p>租二级域名可加购同名邮箱：租 <strong>xxx.yunzu.de</strong>，邮箱就是 <strong>xxx@yunzu.de</strong>（.haoming.uk / .haomingzu.top 同理）。一个名字，域名邮箱一体。</p>
+<h2>收件版 ¥4.9/年</h2>
+<p>邮件转发到你自己的邮箱（QQ/Gmail 等），只能收不能发。适合注册账号、收通知、对外留联系方式，保护真实邮箱。</p>
+<h2>收发版 ¥39/年</h2>
+<p>能收能发，面板写信发送，每日发信额度 50 封。适合个人品牌、小团队对外联系。</p>
+<h2>规则</h2>
+<ul><li>只开与所租二级域名同名的邮箱，一户一个；</li>
+<li>禁止垃圾邮件、诈骗、钓鱼等违法用途；</li>
+<li>域名违规，邮箱一起封停，不退款；邮箱违规同理；</li>
+<li>收发版新开先审核，发信额度不可转让。</li></ul>
+<p><a href="/subdomain">先选二级域名</a>，开通时加购邮箱。</p>`,
+"同名邮箱加购：租 xxx.yunzu.de 配 xxx@yunzu.de，收件版 ¥4.9/年转发收信，收发版 ¥39/年能收能发，域名违规邮箱一起封。","/email");
+Object.assign(PAGES,{"/email":EMAIL});
 
 export default {
   async fetch(request) {
