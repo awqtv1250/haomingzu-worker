@@ -70,6 +70,35 @@ const HTML = `<!DOCTYPE html>
   .faq details p { margin-top: 10px; font-size: 14.5px; color: var(--muted); }
   footer { margin-top: 40px; padding: 28px 0 36px; border-top: 1px solid var(--border); text-align: center; font-size: 13.5px; color: var(--muted); }
   footer p { padding: 3px 0; }
+
+  .buy-btn { display: block; margin-top: 16px; padding: 11px 20px; background: var(--accent); color: #fff; border-radius: 10px; font-size: 15px; font-weight: 600; text-align: center; }
+  .buy-btn:hover { background: var(--accent-dark); text-decoration: none; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+  .modal-overlay.open { display: flex; }
+  .modal-card { position: relative; background: #fff; border-radius: 16px; max-width: 500px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 28px 24px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  .modal-close { position: absolute; top: 10px; right: 14px; border: 0; background: none; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; padding: 4px; }
+  .modal-card h3 { font-size: 21px; margin-bottom: 6px; padding-right: 28px; }
+  .modal-plan { font-size: 13.5px; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+  .modal-card > p { font-size: 14.5px; color: var(--muted); }
+  .modal-example { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px 14px; margin: 14px 0; font-size: 15px; text-align: center; word-break: break-all; }
+  .modal-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+  .modal-option { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .modal-option.hot { border-color: var(--accent); box-shadow: 0 6px 24px rgba(37,99,235,.12); }
+  .modal-option h4 { font-size: 15px; }
+  .modal-option .mprice { font-size: 22px; font-weight: 700; color: var(--accent); margin: 4px 0; }
+  .modal-option .mprice small { font-size: 13px; font-weight: 400; color: var(--muted); }
+  .modal-option p { font-size: 13px; color: var(--muted); }
+  .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .modal-actions button { padding: 12px 16px; font-size: 15px; font-weight: 600; border-radius: 10px; cursor: pointer; border: 1px solid var(--accent); }
+  .modal-actions .primary { background: var(--accent); color: #fff; }
+  .modal-actions .primary:hover { background: var(--accent-dark); }
+  .modal-actions .ghost { background: #fff; color: var(--accent); }
+  .modal-actions .skip { background: none; border: 0; color: var(--muted); font-weight: 400; padding: 6px; }
+  .modal-note { margin-top: 12px; font-size: 12.5px; color: var(--muted); }
+  @media (max-width: 560px) {
+    .modal-options { grid-template-columns: 1fr; }
+    .modal-card { padding: 24px 18px 18px; }
+  }
   @media (max-width: 560px) {
     header { padding: 36px 0 30px; }
     header h1 { font-size: 27px; }
@@ -119,6 +148,7 @@ const HTML = `<!DOCTYPE html>
           <li>适合个人博客、小站、测试环境</li>
           <li>到期提醒，续费同价</li>
         </ul>
+        <a class="buy-btn" href="https://afdian.com/a/haomingzu" data-plan="解析版 ¥9.9/年">购买解析版</a>
       </div>
       <div class="price-card hot">
         <h3>NS版<span class="tag">推荐</span></h3>
@@ -129,6 +159,7 @@ const HTML = `<!DOCTYPE html>
           <li>适合进阶用户、需要完整 DNS 控制权</li>
           <li>到期提醒，续费同价</li>
         </ul>
+        <a class="buy-btn" href="https://afdian.com/a/haomingzu" data-plan="NS版 ¥19.9/年">购买 NS版</a>
       </div>
       <div class="price-card">
         <h3>短名 / 精品名</h3>
@@ -139,6 +170,7 @@ const HTML = `<!DOCTYPE html>
           <li>先到先得，租期内独占</li>
           <li>续费同价，不坐地起价</li>
         </ul>
+        <a class="buy-btn" href="https://afdian.com/a/haomingzu" data-plan="短名 / 精品名 ¥99–299/年">购买短名</a>
       </div>
     </div>
     <p class="hint">正式开通筹备中，价格为拟定价，开通时以站内公告为准。</p>
@@ -204,6 +236,36 @@ const HTML = `<!DOCTYPE html>
     </details>
   </section>
 </main>
+
+
+<div class="modal-overlay" id="email-modal" role="dialog" aria-modal="true" aria-labelledby="email-modal-title">
+  <div class="modal-card">
+    <button class="modal-close" id="email-modal-close" type="button" aria-label="关闭">×</button>
+    <h3 id="email-modal-title">顺手配个同名邮箱？</h3>
+    <p class="modal-plan" id="email-modal-plan"></p>
+    <p>域名和邮箱一个名字，好记又专业，别人一看就知道是你的站：</p>
+    <div class="modal-example">租 <strong>xxx.yunzu.de</strong>，邮箱就是 <strong>xxx@yunzu.de</strong></div>
+    <div class="modal-options">
+      <div class="modal-option">
+        <h4>收件版</h4>
+        <div class="mprice">¥9.9<small> / 年</small></div>
+        <p>转发收信到你现有邮箱，注册账号、收通知都够用。</p>
+      </div>
+      <div class="modal-option hot">
+        <h4>收发版<span class="tag">推荐</span></h4>
+        <div class="mprice">¥39<small> / 年</small></div>
+        <p>能收能发，用自己的域名邮箱正式对外联系。</p>
+      </div>
+    </div>
+    <p>跟域名同名好记，一个名字全搞定。域名违规，邮箱一起封，请合规使用。</p>
+    <div class="modal-actions">
+      <button class="primary" type="button" data-addon="收件版 ¥9.9/年">加购收件版 ¥9.9/年，去付款</button>
+      <button class="ghost" type="button" data-addon="收发版 ¥39/年">加购收发版 ¥39/年，去付款</button>
+      <button class="skip" type="button" data-addon="暂不需要">暂不需要，直接去付款</button>
+    </div>
+    <p class="modal-note">点任意按钮都会跳转爱发电付款。付款后请联系 admin@haomingzu.com，告知你的域名名字和所选邮箱版本，我们为你开通对应同名邮箱。</p>
+  </div>
+</div>
 
 <footer>
   <div class="wrap">
@@ -284,6 +346,40 @@ const HTML = `<!DOCTYPE html>
   suffix.addEventListener("change", function () {
     if (input.value.trim()) query();
   });
+})();
+</script>
+
+<script>
+(function () {
+  var overlay = document.getElementById("email-modal");
+  var planEl = document.getElementById("email-modal-plan");
+  var currentPlan = "";
+  function open(plan) {
+    currentPlan = plan || "";
+    planEl.textContent = currentPlan ? "你选的是：" + currentPlan : "";
+    overlay.classList.add("open");
+  }
+  function close() { overlay.classList.remove("open"); }
+  var buys = document.querySelectorAll(".buy-btn");
+  for (var i = 0; i < buys.length; i++) {
+    buys[i].addEventListener("click", function (e) {
+      e.preventDefault();
+      open(this.getAttribute("data-plan"));
+    });
+  }
+  document.getElementById("email-modal-close").addEventListener("click", close);
+  overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); });
+  var actions = overlay.querySelectorAll("[data-addon]");
+  for (var j = 0; j < actions.length; j++) {
+    actions[j].addEventListener("click", function () {
+      try {
+        localStorage.setItem("haomingzu_email_addon", this.getAttribute("data-addon"));
+        localStorage.setItem("haomingzu_plan", currentPlan);
+      } catch (err) {}
+      window.location.href = "https://afdian.com/a/haomingzu";
+    });
+  }
 })();
 </script>
 </body>
