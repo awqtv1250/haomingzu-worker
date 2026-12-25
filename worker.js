@@ -399,7 +399,7 @@ const EN_HOME = pageLang("en","Cheap Subdomain Rental — from $2.99/year | haom
 <li><strong>Short names from $19.99/year</strong></li></ul>
 <h2>Good for</h2><p>Blogs, portfolios, landing pages, test projects, home server / NAS DDNS.</p>
 <h2>Rules</h2><p>Legal use only. No gambling, porn, phishing or fraud. Automated patrol; violations warned, then suspended.</p>
-<p>Contact: admin@haomingzu.com to reserve your name.</p>`,
+<h2>Pay with PayPal</h2><p>DNS plan $2.99</p><div id="paypal-container-XBH87E4DS4MY6"></div><script>paypal.HostedButtons({hostedButtonId:"XBH87E4DS4MY6"}).render("#paypal-container-XBH87E4DS4MY6")</script><p>NS plan $4.99</p><div id="paypal-container-ZWVM7U2P995MW"></div><script>paypal.HostedButtons({hostedButtonId:"ZWVM7U2P995MW"}).render("#paypal-container-ZWVM7U2P995MW")</script><p>Short name $19.99</p><div id="paypal-container-44Z3J2TJRW3BY"></div><script>paypal.HostedButtons({hostedButtonId:"44Z3J2TJRW3BY"}).render("#paypal-container-44Z3J2TJRW3BY")</script><p>After payment email admin@haomingzu.com with your chosen name.</p><script src="https://www.paypal.com/sdk/js?client-id=BAA_bH2hm_Dh7q3VpFglZj9lWsoJJ4lh1nwbtwqrNp5aVZiZedy42_1md3bWn1-YPRPcA6UN-isY7re898&components=hosted-buttons&disable-funding=venmo&currency=USD"></script>`,
 "Cheap subdomain rental from $2.99/year: xxx.yunzu.de, xxx.haoming.uk, xxx.haomingzu.top. DNS panel + DDNS or NS delegation. PayPal accepted, no ICP filing.","/en");
 const EN_SUB = pageLang("en","Subdomain Plans: DNS $2.99/yr, NS $4.99/yr | haomingzu",
 `<p>Three suffixes: <strong>.yunzu.de</strong>, <strong>.haoming.uk</strong>, <strong>.haomingzu.top</strong>.</p>
@@ -427,7 +427,7 @@ const ES_HOME = pageLang("es","Alquiler de subdominios barato — desde $2.99/a�
 <li><strong>Nombres cortos desde $19.99/año</strong></li></ul>
 <h2>Ideal para</h2><p>Blogs, portafolios, páginas de destino, proyectos de prueba, servidor casero / NAS con DDNS.</p>
 <h2>Normas</h2><p>Solo uso legal. Prohibido juego, pornografía, phishing y fraude. Patrulla automática; aviso y luego suspensión.</p>
-<p>Contacto: admin@haomingzu.com</p>`,
+<h2>Pagar con PayPal</h2><p>Plan DNS $2.99</p><div id="paypal-container-XBH87E4DS4MY6"></div><script>paypal.HostedButtons({hostedButtonId:"XBH87E4DS4MY6"}).render("#paypal-container-XBH87E4DS4MY6")</script><p>Plan NS $4.99</p><div id="paypal-container-ZWVM7U2P995MW"></div><script>paypal.HostedButtons({hostedButtonId:"ZWVM7U2P995MW"}).render("#paypal-container-ZWVM7U2P995MW")</script><p>Nombre corto $19.99</p><div id="paypal-container-44Z3J2TJRW3BY"></div><script>paypal.HostedButtons({hostedButtonId:"44Z3J2TJRW3BY"}).render("#paypal-container-44Z3J2TJRW3BY")</script><p>Tras el pago escribe a admin@haomingzu.com con el nombre elegido.</p><script src="https://www.paypal.com/sdk/js?client-id=BAA_bH2hm_Dh7q3VpFglZj9lWsoJJ4lh1nwbtwqrNp5aVZiZedy42_1md3bWn1-YPRPcA6UN-isY7re898&components=hosted-buttons&disable-funding=venmo&currency=USD"></script>`,
 "Alquiler de subdominios desde $2.99/año: xxx.yunzu.de, xxx.haoming.uk, xxx.haomingzu.top. Panel DNS + DDNS o delegación NS. Pago con PayPal.","/es");
 const ES_SUB = pageLang("es","Planes de subdominio: DNS $2.99/año, NS $4.99/año | haomingzu",
 `<p>Tres sufijos: <strong>.yunzu.de</strong>, <strong>.haoming.uk</strong>, <strong>.haomingzu.top</strong>.</p>
