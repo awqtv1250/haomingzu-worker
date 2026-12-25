@@ -386,21 +386,242 @@ const INDEXNOW_KEY = "ae8685b1c29c58fe7437168c416f03cd";
 const LLMS = "# 好名租 haomingzu.com\n\n> 二级域名出租与域名导购。解析版 ¥9.9/年（中文面板+DDNS），NS版 ¥19.9/年，短名 ¥99-299/年。\n\n## 后缀\n- xxx.yunzu.de\n- xxx.haoming.uk\n- xxx.haomingzu.top\n\n## 页面\n- [首页](https://haomingzu.com/): 查询名字、价格\n- [域名导购](https://haomingzu.com/guide): 海外注册商对比\n- [二级域名](https://haomingzu.com/subdomain): 版本与价格\n- [DDNS](https://haomingzu.com/ddns): 家庭宽带外网访问\n- [常见问题](https://haomingzu.com/faq)\n\n## 说明\n支付宝/微信付款（爱发电），无需 ICP 备案，解析指向大陆以外服务器。禁止赌博、色情、诈骗、钓鱼等违法用途，自动巡查。联系 admin@haomingzu.com\n";
 
 
-function pageLang(lang,title,body,desc,path){
- const nav = lang==="en"
-  ? '<nav><a href="/en">Home</a> · <a href="/en/subdomain">Subdomains</a> · <a href="/en/ddns">DDNS</a> · <a href="/en/faq">FAQ</a> · <a href="/">中文</a> · <a href="/es">Español</a></nav>'
-  : '<nav><a href="/es">Inicio</a> · <a href="/es/subdomain">Subdominios</a> · <a href="/es/ddns">DDNS</a> · <a href="/es/faq">FAQ</a> · <a href="/">中文</a> · <a href="/en">English</a></nav>';
- return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="https://haomingzu.com${path}"><link rel="alternate" hreflang="zh" href="https://haomingzu.com/"><link rel="alternate" hreflang="en" href="https://haomingzu.com/en"><link rel="alternate" hreflang="es" href="https://haomingzu.com/es"><meta name="robots" content="index,follow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><style>${PAGE_CSS}</style></head><body><header><div class="brand">haomingzu</div><div class="domain">haomingzu.com</div>${nav}</header><div class="wrap"><div class="card"><h1>${title}</h1>${body}</div><footer>haomingzu.com · admin@haomingzu.com · PayPal accepted</footer></div></body></html>`;
+const INTL_CSS = `
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg:#f6f7fb; --card:#ffffff; --text:#1a1d26; --muted:#5b6172; --accent:#2563eb; --accent-dark:#1d4ed8; --border:#e3e6ef; --ok:#15803d; --warn:#b45309; --bad:#b91c1c; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; background:var(--bg); color:var(--text); line-height:1.65; }
+  a { color:var(--accent); text-decoration:none; } a:hover { text-decoration:underline; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 16px; }
+  .lang-switch { text-align:right; padding:10px 18px; font-size:14px; }
+  header { background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#fff; padding:48px 0 40px; text-align:center; }
+  header h1 { font-size:34px; letter-spacing:1px; }
+  header .domain { font-size:15px; opacity:.85; margin-top:4px; }
+  header p.slogan { margin-top:14px; font-size:16px; opacity:.95; }
+  .badge { display:inline-block; margin-top:16px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4); border-radius:999px; padding:4px 14px; font-size:13px; }
+  header nav { margin-top:18px; font-size:14px; } header nav a { color:#dbeafe; margin:0 8px; }
+  section { margin:28px 0; } h2 { font-size:22px; margin-bottom:14px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; }
+  .card h1 { font-size:26px; margin-bottom:14px; } .card h2 { font-size:19px; margin:24px 0 10px; }
+  .card p, .card li { font-size:15px; color:#333; } .card ul, .card ol { margin:8px 0 8px 20px; }
+  .search-row { display:flex; gap:10px; flex-wrap:wrap; }
+  .search-row input { flex:1 1 180px; min-width:0; padding:13px 14px; font-size:16px; border:1px solid var(--border); border-radius:10px; outline:none; }
+  .search-row input:focus { border-color:var(--accent); }
+  .search-row select { padding:13px 10px; font-size:15px; border:1px solid var(--border); border-radius:10px; background:#fff; max-width:100%; }
+  .search-row button { padding:13px 26px; font-size:16px; font-weight:600; color:#fff; background:var(--accent); border:0; border-radius:10px; cursor:pointer; }
+  .search-row button:hover { background:var(--accent-dark); }
+  #result { margin-top:16px; padding:14px 16px; border-radius:10px; font-size:15px; display:none; word-break:break-all; }
+  #result.ok { display:block; background:#f0fdf4; border:1px solid #bbf7d0; color:var(--ok); }
+  #result.warn { display:block; background:#fffbeb; border:1px solid #fde68a; color:var(--warn); }
+  #result.bad { display:block; background:#fef2f2; border:1px solid #fecaca; color:var(--bad); }
+  .hint { margin-top:12px; font-size:13px; color:var(--muted); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:16px; }
+  .price-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; }
+  .price-card.hot { border-color:var(--accent); box-shadow:0 6px 24px rgba(37,99,235,.12); }
+  .price-card h3 { font-size:18px; }
+  .price { font-size:30px; font-weight:700; color:var(--accent); margin:10px 0 4px; }
+  .price small { font-size:14px; font-weight:400; color:var(--muted); }
+  .price-card ul { list-style:none; margin-top:12px; font-size:14px; color:var(--muted); }
+  .price-card li { padding:4px 0 4px 20px; position:relative; }
+  .price-card li::before { content:"✓"; position:absolute; left:0; color:var(--ok); }
+  .tag { display:inline-block; font-size:12px; background:#eff6ff; color:var(--accent); border-radius:999px; padding:2px 10px; margin-left:8px; vertical-align:2px; }
+  .paypal-box { margin-top:16px; min-height:45px; }
+  .guide-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px; }
+  .guide-card h3 { font-size:18px; margin-bottom:8px; }
+  .guide-card p { font-size:14px; color:var(--muted); }
+  .guide-card .go { display:inline-block; margin-top:14px; padding:9px 20px; background:var(--accent); color:#fff; border-radius:8px; font-size:14px; font-weight:600; }
+  .guide-card .go:hover { background:var(--accent-dark); text-decoration:none; }
+  .compliance { border:1px solid #fecaca; background:#fff7f7; border-radius:14px; padding:22px; }
+  .compliance h2 { color:var(--bad); } .compliance p, .compliance li { font-size:14.5px; }
+  .compliance ul { margin:10px 0 10px 20px; } .compliance li { padding:3px 0; }
+  .faq details { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin-bottom:12px; }
+  .faq summary { font-weight:600; cursor:pointer; font-size:15.5px; }
+  .faq details p { margin-top:10px; font-size:14.5px; color:var(--muted); }
+  footer { margin-top:40px; padding:28px 0 36px; border-top:1px solid var(--border); text-align:center; font-size:13.5px; color:var(--muted); }
+  footer p { padding:3px 0; }
+  @media (max-width:560px) { header{padding:36px 0 30px} header h1{font-size:27px} .search-row button{flex:1 1 100%} .search-row select{flex:1 1 100%} }
+`;
+const PAYPAL_SDK = '<script src="https://www.paypal.com/sdk/js?client-id=BAA_bH2hm_Dh7q3VpFglZj9lWsoJJ4lh1nwbtwqrNp5aVZiZedy42_1md3bWn1-YPRPcA6UN-isY7re898&components=hosted-buttons&disable-funding=venmo&currency=USD"></script>';
+function paypalBtn(id){ return '<div class="paypal-box" id="paypal-container-'+id+'"></div><script>paypal.HostedButtons({hostedButtonId:"'+id+'"}).render("#paypal-container-'+id+'")</script>'; }
+const T = {
+ en: {
+  slogan:"A memorable subdomain for less than a cup of coffee a year",
+  badge:"3 suffixes · Web panel · Compliance patrol",
+  navHome:"Home", navSub:"Subdomains", navDdns:"DDNS", navFaq:"FAQ",
+  searchTitle:"Check your name", placeholder:"Enter a name, e.g. myblog2026", suffixLabel:"Choose suffix", searchBtn:"Search",
+  searchHint:"Letters, numbers and hyphens, 3–32 characters. Demo lookup — final availability is confirmed when your name is activated.",
+  pricing:"Pricing", perYear:" / year", recommended:"Recommended",
+  dnsName:"DNS plan", dnsPrice:"$2.99",
+  dnsFeat:["Web panel for A / AAAA / CNAME / TXT records","DDNS included (home broadband, NAS)","Great for blogs, small sites, test projects","Expiry reminders, same-price renewal"],
+  nsName:"NS plan", nsPrice:"$4.99",
+  nsFeat:["NS delegation — manage DNS with Cloudflare or any provider","Any record type, no panel limits","For advanced users who want full DNS control","Expiry reminders, same-price renewal"],
+  shortName:"Short / premium names", shortPrice:"from $19.99",
+  shortFeat:["3–5 character short names and memorable words","DNS or NS plan, priced by name","First come, first served; exclusive during your term","Same-price renewal, no surprise hikes"],
+  payNote:"Pay with PayPal. After payment, email admin@haomingzu.com with your chosen name and plan.",
+  emailTitle:"Same-name email add-on",
+  emailBody:"Rent xxx.yunzu.de and add the matching mailbox xxx@yunzu.de (receive-only forwarding or send &amp; receive). Add-on available — email us at <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> for pricing. If the domain breaks the rules, the mailbox is suspended too.",
+  guideTitle:"Want your own domain?",
+  guide1Title:"Spaceship",
+  guide1Body:"A Namecheap-group registrar with frequent .com promos, transparent renewal prices and card / PayPal checkout. A friendly first registrar for your own domain.",
+  guide1Btn:"Visit Spaceship", guideHint:"Affiliate link in preparation — this is currently the official site link.",
+  guide2Title:"Rent first, buy later",
+  guide2Body:"Not sure your project will last? Start on a $2.99/year subdomain, and upgrade to your own domain once traffic and content are stable. Switching DNS takes minutes.",
+  guide2Btn:"Learn about domains",
+  rulesTitle:"Legal use only",
+  rulesIntro:"haomingzu rents subdomains only; no ICP filing is provided, and your server must be outside mainland China. Renting means you agree to:",
+  rules:["<strong>Prohibited:</strong> gambling, porn, fraud, phishing, IP infringement, spam and any other illegal use.",
+         "<strong>Detection:</strong> automated patrol plus manual review — reserved/brand-word blocking, content checks and threat-intel matching.",
+         "<strong>Enforcement:</strong> suspected violations get a warning and a deadline to fix; repeat or unfixed violations mean account ban, DNS removal and no refund.",
+         "<strong>Serious abuse:</strong> confirmed phishing, fraud or gambling is suspended immediately, evidence preserved for the authorities.",
+         "<strong>Liability:</strong> you are legally responsible for the content under your subdomain."],
+  rulesContact:"Report abuse or appeal a false positive: <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> — handled within 24 hours.",
+  faqTitle:"FAQ",
+  faqs:[["Subdomain vs domain?","A domain (example.com) is fully yours. A subdomain (xxx.yunzu.de) is rented under our domain for the term — much cheaper, and exclusively yours while rented."],
+        ["DNS plan or NS plan?","Just pointing a name at a server or using DDNS? DNS plan $2.99/year. Want to manage all records with your own DNS provider? NS plan $4.99/year."],
+        ["How do I pay?","PayPal, using the buttons in the pricing cards above. After payment, email admin@haomingzu.com with your chosen name and plan."],
+        ["What happens at expiry?","Reminders 30/7/1 days before expiry, same-price renewal. Unpaid names are suspended, then released back into the pool after a grace period."],
+        ["What content is allowed?","Legal content only. No gambling, porn, phishing or fraud — see the rules above."]],
+  footerLine:"haomingzu.com · Subdomain rental &amp; domain guide",
+  footerContact:"Contact &amp; abuse:",
+  footerLegal:"Please use legally; violations are handled per the rules above. © 2026 haomingzu.com",
+  ctaTitle:"Start with a subdomain", ctaBody:"DNS plan $2.99/year — web panel + DDNS, PayPal accepted.",
+  msgs:{empty:"Please enter a name first.",
+        format:"Invalid format: 3–32 characters, lowercase letters, numbers and hyphens, not starting or ending with a hyphen.",
+        doubleHyphen:"Invalid format: no consecutive hyphens.",
+        blocked:"\"{full}\" contains a reserved/brand word and cannot be registered. For legitimate use, email admin@haomingzu.com.",
+        reserved:"\"{full}\" is a system-reserved name and is not for rent.",
+        taken:"\"{full}\" demo result: already taken — try another name.",
+        short:"\"{full}\" demo result: available. This is a short/premium name, from $19.99/year. Email admin@haomingzu.com to reserve it.",
+        ok:"\"{full}\" demo result: available. DNS plan $2.99/year, NS plan $4.99/year. Email admin@haomingzu.com to reserve it, or pay with PayPal above."}
+ },
+ es: {
+  slogan:"Un subdominio memorable por menos que un café al año",
+  badge:"3 sufijos · Panel web · Patrulla de cumplimiento",
+  navHome:"Inicio", navSub:"Subdominios", navDdns:"DDNS", navFaq:"FAQ",
+  searchTitle:"Comprueba tu nombre", placeholder:"Escribe un nombre, p. ej. miblog2026", suffixLabel:"Elige sufijo", searchBtn:"Buscar",
+  searchHint:"Letras, números y guiones, 3–32 caracteres. Búsqueda de demostración: la disponibilidad final se confirma al activar tu nombre.",
+  pricing:"Precios", perYear:" / año", recommended:"Recomendado",
+  dnsName:"Plan DNS", dnsPrice:"$2.99",
+  dnsFeat:["Panel web para registros A / AAAA / CNAME / TXT","DDNS incluido (banda ancha casera, NAS)","Ideal para blogs, sitios pequeños y pruebas","Avisos de vencimiento, renovación al mismo precio"],
+  nsName:"Plan NS", nsPrice:"$4.99",
+  nsFeat:["Delegación NS: gestiona tu DNS con Cloudflare u otro proveedor","Cualquier tipo de registro, sin límites del panel","Para usuarios avanzados que quieren control total","Avisos de vencimiento, renovación al mismo precio"],
+  shortName:"Nombres cortos / premium", shortPrice:"desde $19.99",
+  shortFeat:["Nombres cortos de 3–5 caracteres y palabras memorables","Plan DNS o NS, precio según el nombre","Por orden de llegada; exclusivo durante tu periodo","Renovación al mismo precio, sin subidas sorpresa"],
+  payNote:"Paga con PayPal. Tras el pago, escribe a admin@haomingzu.com con el nombre y plan elegidos.",
+  emailTitle:"Correo con el mismo nombre",
+  emailBody:"Alquila xxx.yunzu.de y añade el buzón coincidente xxx@yunzu.de (solo recepción con reenvío, o envío y recepción). Complemento disponible: escríbenos a <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> para precios. Si el dominio incumple las normas, el buzón también se suspende.",
+  guideTitle:"¿Quieres tu propio dominio?",
+  guide1Title:"Spaceship",
+  guide1Body:"Registrador del grupo Namecheap con promociones frecuentes en .com, precios de renovación transparentes y pago con tarjeta o PayPal. Ideal para tu primer dominio propio.",
+  guide1Btn:"Visitar Spaceship", guideHint:"Enlace de afiliado en preparación: por ahora es el enlace oficial.",
+  guide2Title:"Primero alquila, luego compra",
+  guide2Body:"¿No sabes si tu proyecto durará? Empieza con un subdominio de $2.99/año y pasa a tu propio dominio cuando el tráfico y el contenido sean estables. Cambiar el DNS lleva minutos.",
+  guide2Btn:"Saber más de dominios",
+  rulesTitle:"Solo uso legal",
+  rulesIntro:"haomingzu solo alquila subdominios; no ofrece registro ICP y tu servidor debe estar fuera de China continental. Al alquilar aceptas:",
+  rules:["<strong>Prohibido:</strong> juego, pornografía, fraude, phishing, infracción de propiedad intelectual, spam y cualquier otro uso ilegal.",
+         "<strong>Detección:</strong> patrulla automática más revisión manual: bloqueo de palabras reservadas/de marca, revisión de contenido e inteligencia de amenazas.",
+         "<strong>Sanciones:</strong> ante una sospecha, aviso con plazo para corregir; si se repite o no se corrige, cierre de cuenta, retirada del DNS y sin reembolso.",
+         "<strong>Abuso grave:</strong> phishing, fraude o juego confirmados se suspenden de inmediato y se conserva la evidencia para las autoridades.",
+         "<strong>Responsabilidad:</strong> eres legalmente responsable del contenido bajo tu subdominio."],
+  rulesContact:"Denuncia abusos o apela un falso positivo: <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> — respuesta en 24 horas.",
+  faqTitle:"Preguntas frecuentes",
+  faqs:[["¿Subdominio o dominio?","Un dominio (ejemplo.com) es totalmente tuyo. Un subdominio (xxx.yunzu.de) se alquila bajo nuestro dominio durante el periodo: mucho más barato y exclusivo mientras lo alquilas."],
+        ["¿Plan DNS o plan NS?","¿Solo apuntar un nombre a un servidor o usar DDNS? Plan DNS $2.99/año. ¿Gestionar todos los registros con tu propio DNS? Plan NS $4.99/año."],
+        ["¿Cómo pago?","Con PayPal, usando los botones de las tarjetas de precios. Tras el pago, escribe a admin@haomingzu.com con el nombre y plan elegidos."],
+        ["¿Qué pasa al vencer?","Avisos 30/7/1 días antes y renovación al mismo precio. Los nombres sin pagar se suspenden y luego vuelven al fondo tras un periodo de gracia."],
+        ["¿Qué contenido está permitido?","Solo contenido legal. Prohibido juego, pornografía, phishing y fraude: mira las normas de arriba."]],
+  footerLine:"haomingzu.com · Alquiler de subdominios y guía de dominios",
+  footerContact:"Contacto y abusos:",
+  footerLegal:"Úsalo legalmente; las infracciones se tratan según las normas anteriores. © 2026 haomingzu.com",
+  ctaTitle:"Empieza con un subdominio", ctaBody:"Plan DNS $2.99/año: panel web + DDNS, pago con PayPal.",
+  msgs:{empty:"Escribe primero un nombre.",
+        format:"Formato no válido: 3–32 caracteres, minúsculas, números y guiones, sin empezar ni terminar en guion.",
+        doubleHyphen:"Formato no válido: sin guiones consecutivos.",
+        blocked:"\"{full}\" contiene una palabra reservada o de marca y no se puede registrar. Para uso legítimo, escribe a admin@haomingzu.com.",
+        reserved:"\"{full}\" es un nombre reservado del sistema y no se alquila.",
+        taken:"\"{full}\" resultado demo: ya está ocupado, prueba otro nombre.",
+        short:"\"{full}\" resultado demo: disponible. Es un nombre corto/premium, desde $19.99/año. Escribe a admin@haomingzu.com para reservarlo.",
+        ok:"\"{full}\" resultado demo: disponible. Plan DNS $2.99/año, plan NS $4.99/año. Escribe a admin@haomingzu.com para reservarlo o paga con PayPal arriba."}
+ }
+};
+function searchScript(lang){
+  return '<script>(function(){'
+  + 'var M=' + JSON.stringify(T[lang].msgs) + ';'
+  + 'var RESERVED=["www","admin","api","mail","ftp","ns","ns1","ns2","dns","cdn","blog","shop","store","support","help","test","demo","root","system","haomingzu","haoming","abuse","postmaster","webmaster"];'
+  + 'var BLOCKED=["alipay","wechat","weixin","bank","gov","taobao","tmall","jd","qq","baidu","tencent","alibaba","apple","google","microsoft","paypal","visa","mastercard","police","gongan","casino","bet","gambling","porn","sex","xxx","phishing","login-verify","zhifubao","yinhang","duchang","bocai","seqing","zhapian"];'
+  + 'var TAKEN=["myblog","xiaoming","test123","hello","home","nas"];'
+  + 'var input=document.getElementById("name"),suffix=document.getElementById("suffix"),result=document.getElementById("result"),button=document.getElementById("query");'
+  + 'function show(k,t){result.className=k;result.textContent=t;}'
+  + 'function fill(t,full){return t.split("{full}").join(full);}'
+  + 'function query(){var name=input.value.trim().toLowerCase();var full=name+suffix.value;'
+  + 'if(!name){show("bad",M.empty);return;}'
+  + 'if(!/^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/.test(name)){show("bad",M.format);return;}'
+  + 'if(name.indexOf("--")!==-1){show("bad",M.doubleHyphen);return;}'
+  + 'for(var i=0;i<BLOCKED.length;i++){if(name.indexOf(BLOCKED[i])!==-1){show("bad",fill(M.blocked,full));return;}}'
+  + 'if(RESERVED.indexOf(name)!==-1){show("bad",fill(M.reserved,full));return;}'
+  + 'if(TAKEN.indexOf(name)!==-1){show("warn",fill(M.taken,full));return;}'
+  + 'if(name.length<=5){show("warn",fill(M.short,full));return;}'
+  + 'show("ok",fill(M.ok,full));}'
+  + 'button.addEventListener("click",query);'
+  + 'input.addEventListener("keydown",function(e){if(e.key==="Enter")query();});'
+  + 'suffix.addEventListener("change",function(){if(input.value.trim())query();});'
+  + '})();</script>';
+}
+function priceCard(name, price, perYear, feats, btnId, hot, tag){
+  return '<div class="price-card'+(hot?' hot':'')+'"><h3>'+name+(tag?'<span class="tag">'+tag+'</span>':'')+'</h3>'
+    + '<div class="price">'+price+'<small>'+perYear+'</small></div><ul>'
+    + feats.map(function(f){return '<li>'+f+'</li>';}).join('')
+    + '</ul>'+paypalBtn(btnId)+'</div>';
+}
+function homeBody(lang){
+  const t = T[lang];
+  return PAYPAL_SDK
+  + '<section><h2>'+t.searchTitle+'</h2><div class="card"><div class="search-row">'
+  + '<input id="name" type="text" placeholder="'+t.placeholder+'" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false">'
+  + '<select id="suffix" aria-label="'+t.suffixLabel+'"><option value=".yunzu.de">.yunzu.de</option><option value=".haoming.uk">.haoming.uk</option><option value=".haomingzu.top">.haomingzu.top</option></select>'
+  + '<button id="query" type="button">'+t.searchBtn+'</button></div>'
+  + '<div id="result" role="status"></div><p class="hint">'+t.searchHint+'</p></div></section>'
+  + '<section><h2>'+t.pricing+'</h2><div class="grid">'
+  + priceCard(t.dnsName, t.dnsPrice, t.perYear, t.dnsFeat, "XBH87E4DS4MY6", false, "")
+  + priceCard(t.nsName, t.nsPrice, t.perYear, t.nsFeat, "ZWVM7U2P995MW", true, t.recommended)
+  + priceCard(t.shortName, t.shortPrice, t.perYear, t.shortFeat, "44Z3J2TJRW3BY", false, "")
+  + '</div><p class="hint">'+t.payNote+'</p></section>'
+  + '<section><h2>'+t.emailTitle+'</h2><div class="card"><p>'+t.emailBody+'</p></div></section>'
+  + '<section><h2>'+t.guideTitle+'</h2><div class="grid">'
+  + '<div class="guide-card"><h3>'+t.guide1Title+'</h3><p>'+t.guide1Body+'</p><a class="go" href="https://www.spaceship.com/" target="_blank" rel="noopener">'+t.guide1Btn+'</a><p class="hint">'+t.guideHint+'</p></div>'
+  + '<div class="guide-card"><h3>'+t.guide2Title+'</h3><p>'+t.guide2Body+'</p><a class="go" href="https://www.spaceship.com/" target="_blank" rel="noopener">'+t.guide2Btn+'</a><p class="hint">'+t.guideHint+'</p></div>'
+  + '</div></section>'
+  + '<section class="compliance"><h2>'+t.rulesTitle+'</h2><p>'+t.rulesIntro+'</p><ul>'
+  + t.rules.map(function(r){return '<li>'+r+'</li>';}).join('')
+  + '</ul><p>'+t.rulesContact+'</p></section>'
+  + '<section class="faq"><h2>'+t.faqTitle+'</h2>'
+  + t.faqs.map(function(f){return '<details><summary>'+f[0]+'</summary><p>'+f[1]+'</p></details>';}).join('')
+  + '</section>'
+  + searchScript(lang);
+}
+function pageLang(lang,title,body,desc,path,isHome){
+ const t = T[lang];
+ const base = lang==="en" ? "/en" : "/es";
+ const nav = '<nav><a href="'+base+'">'+t.navHome+'</a><a href="'+base+'/subdomain">'+t.navSub+'</a><a href="'+base+'/ddns">'+t.navDdns+'</a><a href="'+base+'/faq">'+t.navFaq+'</a></nav>';
+ const switcher = '<div class="lang-switch"><a href="/">中文</a> · '
+   + (lang==="en" ? '<strong>English</strong> · <a href="/es">Español</a>' : '<a href="/en">English</a> · <strong>Español</strong>')
+   + '</div>';
+ const header = '<header><div class="wrap"><h1>haomingzu</h1><div class="domain">haomingzu.com</div>'
+   + '<p class="slogan">'+t.slogan+'</p><span class="badge">'+t.badge+'</span>'+nav+'</div></header>';
+ const footer = '<footer><div class="wrap"><p>'+t.footerLine+'</p>'
+   + '<p>'+t.footerContact+' <a href="mailto:admin@haomingzu.com">admin@haomingzu.com</a></p>'
+   + '<p><a href="'+base+'">'+t.navHome+'</a> · <a href="'+base+'/subdomain">'+t.navSub+'</a> · <a href="'+base+'/ddns">'+t.navDdns+'</a> · <a href="'+base+'/faq">'+t.navFaq+'</a> · <a href="/">中文</a> · <a href="'+(lang==="en"?"/es":"/en")+'">'+(lang==="en"?"Español":"English")+'</a></p>'
+   + '<p>'+t.footerLegal+'</p></div></footer>';
+ const main = isHome
+   ? '<main class="wrap">'+body+'</main>'
+   : '<main class="wrap"><section><div class="card"><h1>'+title+'</h1>'+body+'</div></section>'
+     + '<section><div class="grid"><div class="price-card hot"><h3>'+t.ctaTitle+'</h3><div class="price">'+t.dnsPrice+'<small>'+t.perYear+'</small></div><p class="hint">'+t.ctaBody+'</p>'
+     + PAYPAL_SDK + paypalBtn("XBH87E4DS4MY6") + '</div></div></section></main>';
+ return `<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><meta name="description" content="${desc}"><link rel="canonical" href="https://haomingzu.com${path}"><link rel="alternate" hreflang="zh" href="https://haomingzu.com/"><link rel="alternate" hreflang="en" href="https://haomingzu.com/en"><link rel="alternate" hreflang="es" href="https://haomingzu.com/es"><meta name="robots" content="index,follow"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><style>${INTL_CSS}</style></head><body>${switcher}${header}${main}${footer}</body></html>`;
 }
 const EN_HOME = pageLang("en","Cheap Subdomain Rental — from $2.99/year | haomingzu",
-`<p>Rent a subdomain under <strong>xxx.yunzu.de</strong>, <strong>xxx.haoming.uk</strong> or <strong>xxx.haomingzu.top</strong>. No registrar account, no ICP filing, PayPal accepted.</p>
-<h2>Pricing</h2><ul><li><strong>DNS plan $2.99/year:</strong> web panel for A/AAAA/CNAME/TXT records + DDNS</li>
-<li><strong>NS plan $4.99/year:</strong> delegate NS to your own DNS, full control</li>
-<li><strong>Short names from $19.99/year</strong></li></ul>
-<h2>Good for</h2><p>Blogs, portfolios, landing pages, test projects, home server / NAS DDNS.</p>
-<h2>Rules</h2><p>Legal use only. No gambling, porn, phishing or fraud. Automated patrol; violations warned, then suspended.</p>
-<h2>Pay with PayPal</h2><p>DNS plan $2.99</p><div id="paypal-container-XBH87E4DS4MY6"></div><script>paypal.HostedButtons({hostedButtonId:"XBH87E4DS4MY6"}).render("#paypal-container-XBH87E4DS4MY6")</script><p>NS plan $4.99</p><div id="paypal-container-ZWVM7U2P995MW"></div><script>paypal.HostedButtons({hostedButtonId:"ZWVM7U2P995MW"}).render("#paypal-container-ZWVM7U2P995MW")</script><p>Short name $19.99</p><div id="paypal-container-44Z3J2TJRW3BY"></div><script>paypal.HostedButtons({hostedButtonId:"44Z3J2TJRW3BY"}).render("#paypal-container-44Z3J2TJRW3BY")</script><p>After payment email admin@haomingzu.com with your chosen name.</p><script src="https://www.paypal.com/sdk/js?client-id=BAA_bH2hm_Dh7q3VpFglZj9lWsoJJ4lh1nwbtwqrNp5aVZiZedy42_1md3bWn1-YPRPcA6UN-isY7re898&components=hosted-buttons&disable-funding=venmo&currency=USD"></script>`,
-"Cheap subdomain rental from $2.99/year: xxx.yunzu.de, xxx.haoming.uk, xxx.haomingzu.top. DNS panel + DDNS or NS delegation. PayPal accepted, no ICP filing.","/en");
+homeBody("en"),
+"Cheap subdomain rental from $2.99/year: xxx.yunzu.de, xxx.haoming.uk, xxx.haomingzu.top. DNS panel + DDNS or NS delegation. PayPal accepted, no ICP filing.","/en",true);
 const EN_SUB = pageLang("en","Subdomain Plans: DNS $2.99/yr, NS $4.99/yr | haomingzu",
 `<p>Three suffixes: <strong>.yunzu.de</strong>, <strong>.haoming.uk</strong>, <strong>.haomingzu.top</strong>.</p>
 <h2>DNS plan — $2.99/year</h2><p>Manage A/AAAA/CNAME/TXT in our panel, DDNS included. Best for blogs and home servers.</p>
@@ -421,14 +642,8 @@ const EN_FAQ = pageLang("en","FAQ — Subdomain Rental | haomingzu",
 <h2>Allowed content?</h2><p>Legal content only. No gambling, porn, phishing, fraud. Patrol + warnings, then suspension.</p>`,
 "Subdomain rental FAQ: payment by PayPal, DNS vs NS plan, renewal, allowed content, subdomain vs domain.","/en/faq");
 const ES_HOME = pageLang("es","Alquiler de subdominios barato — desde $2.99/año | haomingzu",
-`<p>Alquila un subdominio <strong>xxx.yunzu.de</strong>, <strong>xxx.haoming.uk</strong> o <strong>xxx.haomingzu.top</strong>. Sin cuenta de registrador, pago con PayPal.</p>
-<h2>Precios</h2><ul><li><strong>Plan DNS $2.99/año:</strong> panel web para registros A/AAAA/CNAME/TXT + DDNS</li>
-<li><strong>Plan NS $4.99/año:</strong> delegación NS a tu propio DNS</li>
-<li><strong>Nombres cortos desde $19.99/año</strong></li></ul>
-<h2>Ideal para</h2><p>Blogs, portafolios, páginas de destino, proyectos de prueba, servidor casero / NAS con DDNS.</p>
-<h2>Normas</h2><p>Solo uso legal. Prohibido juego, pornografía, phishing y fraude. Patrulla automática; aviso y luego suspensión.</p>
-<h2>Pagar con PayPal</h2><p>Plan DNS $2.99</p><div id="paypal-container-XBH87E4DS4MY6"></div><script>paypal.HostedButtons({hostedButtonId:"XBH87E4DS4MY6"}).render("#paypal-container-XBH87E4DS4MY6")</script><p>Plan NS $4.99</p><div id="paypal-container-ZWVM7U2P995MW"></div><script>paypal.HostedButtons({hostedButtonId:"ZWVM7U2P995MW"}).render("#paypal-container-ZWVM7U2P995MW")</script><p>Nombre corto $19.99</p><div id="paypal-container-44Z3J2TJRW3BY"></div><script>paypal.HostedButtons({hostedButtonId:"44Z3J2TJRW3BY"}).render("#paypal-container-44Z3J2TJRW3BY")</script><p>Tras el pago escribe a admin@haomingzu.com con el nombre elegido.</p><script src="https://www.paypal.com/sdk/js?client-id=BAA_bH2hm_Dh7q3VpFglZj9lWsoJJ4lh1nwbtwqrNp5aVZiZedy42_1md3bWn1-YPRPcA6UN-isY7re898&components=hosted-buttons&disable-funding=venmo&currency=USD"></script>`,
-"Alquiler de subdominios desde $2.99/año: xxx.yunzu.de, xxx.haoming.uk, xxx.haomingzu.top. Panel DNS + DDNS o delegación NS. Pago con PayPal.","/es");
+homeBody("es"),
+"Alquiler de subdominios desde $2.99/año: xxx.yunzu.de, xxx.haoming.uk, xxx.haomingzu.top. Panel DNS + DDNS o delegación NS. Pago con PayPal.","/es",true);
 const ES_SUB = pageLang("es","Planes de subdominio: DNS $2.99/año, NS $4.99/año | haomingzu",
 `<p>Tres sufijos: <strong>.yunzu.de</strong>, <strong>.haoming.uk</strong>, <strong>.haomingzu.top</strong>.</p>
 <h2>Plan DNS — $2.99/año</h2><p>Gestiona A/AAAA/CNAME/TXT en nuestro panel, DDNS incluido.</p>
