@@ -779,7 +779,7 @@ Object.assign(PAGES,{"/email":EMAIL});
 
 // ---- 客户后台 /panel ----
 const CUSTOMERS = {
-  "ss1688.haomingzu.com": { plan: "解析版 ¥9.9/年", start: "2026-12-26", expiry: "2027-12-26", zone: "haomingzu.com", codeHash: "1db7328fabbcdc866a11d4679c14c2027201d882caa2fa07222d35fb67496844" },
+  "ss1688.haomingzu.top": { plan: "解析版 ¥9.9/年", start: "2026-12-26", expiry: "2027-12-26", zone: "haomingzu.top", codeHash: "1db7328fabbcdc866a11d4679c14c2027201d882caa2fa07222d35fb67496844" },
 };
 async function sha256hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -811,7 +811,7 @@ async function handlePanel(request,env,url){
   }
   const customer=await authCustomer(request);
   if(!customer){
-    return panelPage(`<form method="post" action="/panel/login"><label>你的域名<input name="domain" placeholder="如 ss1688.haomingzu.com" required></label><label>访问码<input name="code" required></label><button>登录</button></form><p>访问码开通时由管理员发放，丢失请联系 admin@haomingzu.com。</p>`);
+    return panelPage(`<form method="post" action="/panel/login"><label>你的域名<input name="domain" placeholder="如 ss1688.haomingzu.top" required></label><label>访问码<input name="code" required></label><button>登录</button></form><p>访问码开通时由管理员发放，丢失请联系 admin@haomingzu.com。</p>`);
   }
   let notice="";
   if(url.pathname==="/panel/record"&&request.method==="POST"){
