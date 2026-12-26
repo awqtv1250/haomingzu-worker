@@ -812,7 +812,7 @@ async function handlePanel(request,env,url){
   }
   const customer=await authCustomer(request);
   if(!customer){
-    return panelPage(`<form method="post" action="/panel/login"><label>你的域名<input name="domain" placeholder="如 ss1688.haomingzu.top" required></label><label>访问码<input name="code" required></label><button>登录</button></form><p>访问码开通时由管理员发放，丢失请联系 admin@haomingzu.com。</p>`);
+    return panelPage(`<form method="post" action="/panel/login"><label>你的域名<input name="domain" placeholder="如 ss1688.haomingzu.top" required></label><label>访问码<input name="code" required></label><button>登录</button></form><p>刚在爱发电付款？<a href="/claim">凭订单号自助取码</a>。丢失请联系 admin@haomingzu.com。</p>`);
   }
   let notice="";
   if(url.pathname==="/panel/record"&&request.method==="POST"){
@@ -895,9 +895,96 @@ async function handleAdminCodes(request,env,url){
   return adminPage(`${list}<div class="card"><h2>生成后台码</h2><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="1"><button>生成 1 个</button></form><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="20"><button class="ghost">批量生成 20 个</button></form><p>12 位大写字母+数字。生成后发给客户，客户在客户后台用域名+后台码登录。</p></div><p><a href="/admin-codes/logout">退出登录</a></p>`);
 }
 
+// ---- 爱发电自动发码 /webhook/afdian + /claim ----
+const AFDIAN_PUBLIC_KEY_PEM=`-----BEGIN PUBLIC KEY-----
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwwdaCg1Bt+UKZKs0R54y
+lYnuANma49IpgoOwNmk3a0rhg/PQuhUJ0EOZSowIC44l0K3+fqGns3Ygi4AfmEfS
+4EKbdk1ahSxu7Zkp2rHMt+R9GarQFQkwSS/5x1dYiHNVMiR8oIXDgjmvxuNes2Cr
+8fw9dEF0xNBKdkKgG2qAawcN1nZrdyaKWtPVT9m2Hl0ddOO9thZmVLFOb9NVzgYf
+jEgI+KWX6aY19Ka/ghv/L4t1IXmz9pctablN5S0CRWpJW3Cn0k6zSXgjVdKm4uN7
+jRlgSRaf/Ind46vMCm3N2sgwxu/g3bnooW+db0iLo13zzuvyn727Q3UDQ0MmZcEW
+MQIDAQAB
+-----END PUBLIC KEY-----`;
+function b64ToBytes(b64){const bin=atob(b64.replace(/\s/g,""));const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+async function verifyAfdianSign(env,signStr,signB64){
+  try{
+    const pem=(env&&env.AFDIAN_PUBLIC_KEY_PEM)||AFDIAN_PUBLIC_KEY_PEM;
+    const der=b64ToBytes(pem.replace(/-----[^-]+-----/g,""));
+    const key=await crypto.subtle.importKey("spki",der,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+    return await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,b64ToBytes(signB64),new TextEncoder().encode(signStr));
+  }catch{return false;}
+}
+async function orderCode(env,orderNo){
+  const secret=(env&&env.ADMIN_CODE_PASSWORD)||"";
+  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const mac=new Uint8Array(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode("afdian-order:"+orderNo)));
+  const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";let out="";
+  for(const x of mac){if(out.length>=12)break;out+=chars[x%36];}
+  return out;
+}
+async function orderMarkerName(orderNo){return "_afdian-"+(await sha256hex("afdian:"+orderNo)).slice(0,32)+".haomingzu.com";}
+async function markOrderPaid(env,order){
+  const orderNo=String(order.out_trade_no);
+  if(env&&env.ORDERS){ // KV 绑定后优先用 KV
+    const existing=await env.ORDERS.get("order:"+orderNo);
+    if(!existing)await env.ORDERS.put("order:"+orderNo,JSON.stringify({code:await orderCode(env,orderNo),amount:String(order.total_amount),month:order.month||null,ts:Date.now()}));
+    return true;
+  }
+  if(!env||!env.CF_API_TOKEN)return false;
+  const name=await orderMarkerName(orderNo);
+  const h={authorization:"Bearer "+env.CF_API_TOKEN,"content-type":"application/json"};
+  const z=await (await fetch("https://api.cloudflare.com/client/v4/zones?name=haomingzu.com",{headers:h})).json();
+  if(!z.success||!z.result?.[0])return false;
+  const zid=z.result[0].id;
+  const r=await (await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records?type=TXT&name=${encodeURIComponent(name)}`,{headers:h})).json();
+  if(r.success&&r.result&&r.result.length)return true; // 幂等：已标记
+  const res=await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records`,{method:"POST",headers:h,body:JSON.stringify({type:"TXT",name,content:"paid:"+String(order.total_amount)+":"+(order.month||""),ttl:300})});
+  const j=await res.json();return !!j.success;
+}
+async function isOrderPaid(env,orderNo){
+  if(env&&env.ORDERS)return !!(await env.ORDERS.get("order:"+orderNo));
+  const name=await orderMarkerName(orderNo);
+  try{
+    const j=await (await fetch("https://cloudflare-dns.com/dns-query?name="+encodeURIComponent(name)+"&type=TXT",{headers:{accept:"application/dns-json"}})).json();
+    return !!(j.Answer&&j.Answer.some(a=>String(a.data).includes("paid:")));
+  }catch{return false;}
+}
+function jsonRes(obj,status=200){return new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});}
+async function handleAfdianWebhook(request,env){
+  if(request.method!=="POST")return jsonRes({ec:400,em:"method"},405);
+  const raw=await request.text();
+  let body;try{body=JSON.parse(raw);}catch{return jsonRes({ec:400,em:"bad json"},400);}
+  const data=body.data||{};const order=data.order||{};
+  const orderNo=String(order.out_trade_no||"");
+  if(data.type!=="order"||!/^\d{10,40}$/.test(orderNo))return jsonRes({ec:200,em:"ignored"});
+  const m=raw.match(/"total_amount"\s*:\s*"?([0-9]+(?:\.[0-9]+)?)"?/);
+  const totalAmount=m?m[1]:String(order.total_amount??"");
+  const signStr=orderNo+String(order.user_id||"")+String(order.plan_id||"")+totalAmount;
+  if(!data.sign||!(await verifyAfdianSign(env,signStr,String(data.sign))))return jsonRes({ec:401,em:"bad sign"},401);
+  if(Number(order.status)!==2)return jsonRes({ec:200,em:"not paid"});
+  const ok=await markOrderPaid(env,{...order,total_amount:totalAmount});
+  if(!ok)return jsonRes({ec:500,em:"store failed"},500);
+  return jsonRes({ec:200,em:""});
+}
+async function handleClaim(request,env,url){
+  let body="";
+  if(request.method==="POST"){
+    const f=await request.formData();
+    const orderNo=String(f.get("order_no")||"").trim();
+    if(!/^\d{10,40}$/.test(orderNo))body=`<p class="msg">订单号格式不对，请填爱发电订单号（纯数字）。</p>`;
+    else if(await isOrderPaid(env,orderNo)){
+      const code=await orderCode(env,orderNo);
+      body=`<div class="card"><h2>你的后台码</h2><p style="font-size:26px;letter-spacing:2px"><strong>${code}</strong></p><p>请保存好。开通域名后，在 <a href="/panel">客户后台</a> 用域名+后台码登录，可自行改解析、续费。</p><p>还没定域名？把后台码和想要的域名发到 admin@haomingzu.com，我们为你开通。</p></div>`;
+    }else body=`<p class="msg">还没查到这笔订单的付款记录。刚付款请等 1-2 分钟再试；仍不行请联系 admin@haomingzu.com。</p>`;
+  }
+  return panelPage(`<h2>付款取码</h2><p>在爱发电付款后，填订单号自助领取后台码。</p>${body}<form method="post" action="/claim"><label>爱发电订单号<input name="order_no" placeholder="如 2026122619382448100509420899" required></label><button>领取后台码</button></form>`);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/webhook/afdian") return handleAfdianWebhook(request, env);
+    if (url.pathname === "/claim") return handleClaim(request, env, url);
     if (url.pathname === "/admin-codes" || url.pathname.startsWith("/admin-codes/")) return handleAdminCodes(request, env, url);
     if (url.pathname === "/panel" || url.pathname.startsWith("/panel/")) return handlePanel(request, env, url);
     if (PAGES[url.pathname]) {
