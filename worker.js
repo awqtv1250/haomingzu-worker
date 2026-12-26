@@ -546,7 +546,8 @@ const T = {
  en: {
   slogan:"A memorable subdomain for less than a cup of coffee a year",
   badge:"3 suffixes · Web panel · Compliance patrol",
-  navHome:"Home", navSub:"Subdomains", navDdns:"DDNS", navFaq:"FAQ",
+  navHome:"Home", navSub:"Subdomains", navDdns:"DDNS", navFaq:"FAQ", panelBtn:"Customer panel",
+  afterPayTitle:"After payment — how to activate", afterPayBody:"After paying with PayPal, click <strong>Customer panel</strong> at the top right (haomingzu.com/panel), enter your chosen domain and your access code, then click <strong>Bind &amp; activate</strong>. Once bound, log in with domain + code to set DNS records and renew. No code yet or stuck? Email <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> with your PayPal payment proof, chosen name and plan — we will send your code.",
   searchTitle:"Check your name", placeholder:"Enter a name, e.g. myblog2026", suffixLabel:"Choose suffix", searchBtn:"Search",
   searchHint:"Names of 6–32 characters: DNS $2.99/yr, NS $4.99/yr. Under 6 characters (3–5) are short/premium names from $19.99/yr. Letters, numbers and hyphens.",
   pricing:"Pricing", perYear:" / year", recommended:"Recommended",
@@ -556,7 +557,7 @@ const T = {
   nsFeat:["For regular names of 6+ characters (6–32)","NS delegation — manage DNS with Cloudflare or any provider","Any record type, no panel limits","For advanced users who want full DNS control","Expiry reminders, same-price renewal"],
   shortName:"Short / premium names", shortPrice:"from $19.99",
   shortFeat:["Short names under 6 characters (3–5) and memorable words","DNS or NS plan, priced by name","First come, first served; exclusive during your term","Same-price renewal, no surprise hikes"],
-  payNote:"Pay with PayPal. After payment, email admin@haomingzu.com with your chosen name and plan.",
+  payNote:"Pay with PayPal. After payment, click Customer panel (top right) to bind &amp; activate — see steps below.",
   emailTitle:"Same-name email add-on",
   emailBody:"Rent xxx.yunzu.de and add the matching mailbox xxx@yunzu.de (receive-only forwarding or send &amp; receive). Add-on available — email us at <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> for pricing. If the domain breaks the rules, the mailbox is suspended too.",
   guideTitle:"Want your own domain?",
@@ -577,7 +578,7 @@ const T = {
   faqTitle:"FAQ",
   faqs:[["Subdomain vs domain?","A domain (example.com) is fully yours. A subdomain (xxx.yunzu.de) is rented under our domain for the term — much cheaper, and exclusively yours while rented."],
         ["DNS plan or NS plan?","Just pointing a name at a server or using DDNS? DNS plan $2.99/year. Want to manage all records with your own DNS provider? NS plan $4.99/year."],
-        ["How do I pay?","PayPal, using the buttons in the pricing cards above. After payment, email admin@haomingzu.com with your chosen name and plan."],
+        ["How do I pay?","PayPal, using the buttons in the pricing cards above. After payment, click Customer panel at the top right, enter domain + access code and Bind &amp; activate. No code? Email admin@haomingzu.com with payment proof."],
         ["What happens at expiry?","Reminders 30/7/1 days before expiry, same-price renewal. Unpaid names are suspended, then released back into the pool after a grace period."],
         ["What content is allowed?","Legal content only. No gambling, porn, phishing or fraud — see the rules above."]],
   footerLine:"haomingzu.com · Subdomain rental &amp; domain guide",
@@ -596,7 +597,8 @@ const T = {
  es: {
   slogan:"Un subdominio memorable por menos que un café al año",
   badge:"3 sufijos · Panel web · Patrulla de cumplimiento",
-  navHome:"Inicio", navSub:"Subdominios", navDdns:"DDNS", navFaq:"FAQ",
+  navHome:"Inicio", navSub:"Subdominios", navDdns:"DDNS", navFaq:"FAQ", panelBtn:"Panel del cliente",
+  afterPayTitle:"Tras el pago: cómo activar", afterPayBody:"Tras pagar con PayPal, pulsa <strong>Panel del cliente</strong> arriba a la derecha (haomingzu.com/panel), escribe el dominio elegido y tu código de acceso, y pulsa <strong>Vincular y activar</strong>. Una vez vinculado, entra con dominio + código para configurar el DNS y renovar. ¿Sin código o con problemas? Escribe a <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> con el comprobante de PayPal, el nombre y el plan: te enviaremos tu código.",
   searchTitle:"Comprueba tu nombre", placeholder:"Escribe un nombre, p. ej. miblog2026", suffixLabel:"Elige sufijo", searchBtn:"Buscar",
   searchHint:"Nombres de 6–32 caracteres: DNS $2.99/año, NS $4.99/año. Menos de 6 caracteres (3–5): nombres cortos/premium desde $19.99/año. Letras, números y guiones.",
   pricing:"Precios", perYear:" / año", recommended:"Recomendado",
@@ -606,7 +608,7 @@ const T = {
   nsFeat:["Para nombres normales de 6+ caracteres (6–32)","Delegación NS: gestiona tu DNS con Cloudflare u otro proveedor","Cualquier tipo de registro, sin límites del panel","Para usuarios avanzados que quieren control total","Avisos de vencimiento, renovación al mismo precio"],
   shortName:"Nombres cortos / premium", shortPrice:"desde $19.99",
   shortFeat:["Nombres cortos de menos de 6 caracteres (3–5) y palabras memorables","Plan DNS o NS, precio según el nombre","Por orden de llegada; exclusivo durante tu periodo","Renovación al mismo precio, sin subidas sorpresa"],
-  payNote:"Paga con PayPal. Tras el pago, escribe a admin@haomingzu.com con el nombre y plan elegidos.",
+  payNote:"Paga con PayPal. Tras el pago, pulsa Panel del cliente (arriba a la derecha) para vincular y activar: mira los pasos abajo.",
   emailTitle:"Correo con el mismo nombre",
   emailBody:"Alquila xxx.yunzu.de y añade el buzón coincidente xxx@yunzu.de (solo recepción con reenvío, o envío y recepción). Complemento disponible: escríbenos a <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> para precios. Si el dominio incumple las normas, el buzón también se suspende.",
   guideTitle:"¿Quieres tu propio dominio?",
@@ -627,7 +629,7 @@ const T = {
   faqTitle:"Preguntas frecuentes",
   faqs:[["¿Subdominio o dominio?","Un dominio (ejemplo.com) es totalmente tuyo. Un subdominio (xxx.yunzu.de) se alquila bajo nuestro dominio durante el periodo: mucho más barato y exclusivo mientras lo alquilas."],
         ["¿Plan DNS o plan NS?","¿Solo apuntar un nombre a un servidor o usar DDNS? Plan DNS $2.99/año. ¿Gestionar todos los registros con tu propio DNS? Plan NS $4.99/año."],
-        ["¿Cómo pago?","Con PayPal, usando los botones de las tarjetas de precios. Tras el pago, escribe a admin@haomingzu.com con el nombre y plan elegidos."],
+        ["¿Cómo pago?","Con PayPal, usando los botones de precios. Tras el pago, pulsa Panel del cliente arriba a la derecha, escribe dominio + código y Vincular y activar. ¿Sin código? Escribe a admin@haomingzu.com con el comprobante."],
         ["¿Qué pasa al vencer?","Avisos 30/7/1 días antes y renovación al mismo precio. Los nombres sin pagar se suspenden y luego vuelven al fondo tras un periodo de gracia."],
         ["¿Qué contenido está permitido?","Solo contenido legal. Prohibido juego, pornografía, phishing y fraude: mira las normas de arriba."]],
   footerLine:"haomingzu.com · Alquiler de subdominios y guía de dominios",
@@ -686,6 +688,7 @@ function homeBody(lang){
   + priceCard(t.nsName, t.nsPrice, t.perYear, t.nsFeat, "ZWVM7U2P995MW", true, t.recommended)
   + priceCard(t.shortName, t.shortPrice, t.perYear, t.shortFeat, "44Z3J2TJRW3BY", false, "")
   + '</div><p class="hint">'+t.payNote+'</p></section>'
+  + '<section><div class="card" style="border-color:#2563eb;background:#eff6ff"><h2>'+t.afterPayTitle+'</h2><p>'+t.afterPayBody+'</p></div></section>'
   + '<section><h2>'+t.emailTitle+'</h2><div class="card"><p>'+t.emailBody+'</p></div></section>'
   + '<section><h2>'+t.guideTitle+'</h2><div class="grid">'
   + '<div class="guide-card"><h3>'+t.guide1Title+'</h3><p>'+t.guide1Body+'</p><a class="go" href="https://www.spaceship.com/" target="_blank" rel="noopener">'+t.guide1Btn+'</a><p class="hint">'+t.guideHint+'</p></div>'
@@ -705,7 +708,7 @@ function pageLang(lang,title,body,desc,path,isHome){
  const nav = '<nav><a href="'+base+'">'+t.navHome+'</a><a href="'+base+'/subdomain">'+t.navSub+'</a><a href="'+base+'/ddns">'+t.navDdns+'</a><a href="'+base+'/faq">'+t.navFaq+'</a></nav>';
  const switcher = '<div class="lang-switch"><a href="/">中文</a> · '
    + (lang==="en" ? '<strong>English</strong> · <a href="/es">Español</a>' : '<a href="/en">English</a> · <strong>Español</strong>')
-   + '</div>';
+   + ' · <a href="https://haomingzu.com/panel" style="display:inline-block;background:#2563eb;color:#fff;padding:6px 14px;border-radius:8px;text-decoration:none;font-weight:600">'+t.panelBtn+'</a></div>';
  const header = '<header><div class="wrap"><h1>haomingzu</h1><div class="domain">haomingzu.com</div>'
    + '<p class="slogan">'+t.slogan+'</p><span class="badge">'+t.badge+'</span>'+nav+'</div></header>';
  const footer = '<footer><div class="wrap"><p>'+t.footerLine+'</p>'
@@ -727,7 +730,7 @@ const EN_SUB = pageLang("en","Subdomain Plans: DNS $2.99/yr, NS $4.99/yr | haomi
 <h2>DNS plan — $2.99/year</h2><p>Manage A/AAAA/CNAME/TXT in our panel, DDNS included. Best for blogs and home servers.</p>
 <h2>NS plan — $4.99/year</h2><p>NS delegation to your own DNS provider. Full control for advanced users.</p>
 <h2>Short names — from $19.99/year</h2><p>Memorable names under 6 characters (3–5). Regular names of 6+ characters: DNS $2.99/yr, NS $4.99/yr.</p>
-<p>PayPal accepted. Email admin@haomingzu.com with the name you want.</p>`,
+<p>PayPal accepted. After payment, click <strong>Customer panel</strong> (top right) to bind &amp; activate with domain + access code. No code? Email admin@haomingzu.com with payment proof, chosen name and plan.</p>`,
 "Subdomain rental plans compared: DNS plan $2.99/year with panel and DDNS, NS delegation $4.99/year, short names from $19.99. PayPal accepted.","/en/subdomain");
 const EN_DDNS = pageLang("en","DDNS Dynamic DNS for Home Server & NAS | haomingzu",
 `<p>Home IP keeps changing? Use a haomingzu subdomain with DDNS so your NAS, router or home server is always reachable by name.</p>
@@ -736,7 +739,7 @@ const EN_DDNS = pageLang("en","DDNS Dynamic DNS for Home Server & NAS | haomingz
 "DDNS dynamic DNS subdomain $2.99/year for NAS, home server and router remote access. IP changes update automatically.","/en/ddns");
 const EN_FAQ = pageLang("en","FAQ — Subdomain Rental | haomingzu",
 `<h2>Subdomain vs domain?</h2><p>A domain (example.com) is fully yours. A subdomain (xxx.yunzu.de) is rented under our domain for the term — much cheaper.</p>
-<h2>How do I pay?</h2><p>PayPal. Email admin@haomingzu.com with your chosen name and plan.</p>
+<h2>How do I pay?</h2><p>PayPal. After payment, click Customer panel (top right), enter domain + access code, Bind &amp; activate. No code? Email admin@haomingzu.com with payment proof.</p>
 <h2>DNS or NS plan?</h2><p>Beginners: DNS plan. Own DNS provider: NS plan.</p>
 <h2>Renewal?</h2><p>Reminders 30/7/1 days before expiry, same price renewal.</p>
 <h2>Allowed content?</h2><p>Legal content only. No gambling, porn, phishing, fraud. Patrol + warnings, then suspension.</p>`,
@@ -749,7 +752,7 @@ const ES_SUB = pageLang("es","Planes de subdominio: DNS $2.99/año, NS $4.99/añ
 <h2>Plan DNS — $2.99/año</h2><p>Gestiona A/AAAA/CNAME/TXT en nuestro panel, DDNS incluido.</p>
 <h2>Plan NS — $4.99/año</h2><p>Delegación NS a tu proveedor DNS. Control total.</p>
 <h2>Nombres cortos — desde $19.99/año</h2><p>Nombres memorables de menos de 6 caracteres (3–5). Nombres normales de 6+ caracteres: DNS $2.99/año, NS $4.99/año.</p>
-<p>Pago con PayPal. Escribe a admin@haomingzu.com con el nombre que quieres.</p>`,
+<p>Pago con PayPal. Tras el pago, pulsa <strong>Panel del cliente</strong> (arriba a la derecha) para vincular y activar con dominio + código. ¿Sin código? Escribe a admin@haomingzu.com con el comprobante, el nombre y el plan.</p>`,
 "Planes de alquiler de subdominios: DNS $2.99/año con panel y DDNS, delegación NS $4.99/año, nombres cortos desde $19.99. PayPal.","/es/subdomain");
 const ES_DDNS = pageLang("es","DDNS DNS dinámico para servidor casero y NAS | haomingzu",
 `<p>¿Tu IP de casa cambia siempre? Usa un subdominio haomingzu con DDNS para llegar a tu NAS o servidor casero por nombre.</p>
@@ -758,7 +761,7 @@ const ES_DDNS = pageLang("es","DDNS DNS dinámico para servidor casero y NAS | h
 "DDNS DNS dinámico $2.99/año para NAS, servidor casero y router. La IP se actualiza automáticamente.","/es/ddns");
 const ES_FAQ = pageLang("es","Preguntas frecuentes — Alquiler de subdominios | haomingzu",
 `<h2>¿Subdominio o dominio?</h2><p>Un dominio (ejemplo.com) es totalmente tuyo. Un subdominio (xxx.yunzu.de) se alquila bajo nuestro dominio — mucho más barato.</p>
-<h2>¿Cómo pago?</h2><p>PayPal. Escribe a admin@haomingzu.com con el nombre y plan elegidos.</p>
+<h2>¿Cómo pago?</h2><p>PayPal. Tras el pago, pulsa Panel del cliente (arriba a la derecha), escribe dominio + código y Vincular y activar. ¿Sin código? Escribe a admin@haomingzu.com con el comprobante.</p>
 <h2>¿Plan DNS o NS?</h2><p>Principiantes: plan DNS. Con tu propio DNS: plan NS.</p>
 <h2>¿Renovación?</h2><p>Avisos 30/7/1 días antes, renovación al mismo precio.</p>
 <h2>¿Contenido permitido?</h2><p>Solo contenido legal. Prohibido juego, pornografía, phishing y fraude.</p>`,
