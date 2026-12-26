@@ -108,7 +108,7 @@ const HTML = `<!DOCTYPE html>
 </style>
 <link rel="canonical" href="https://haomingzu.com/"><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"好名租","url":"https://haomingzu.com/","description":"二级域名出租与域名导购，解析版 ¥9.9/年，NS版 ¥19.9/年"}</script></head>
 <body>
-<div style="text-align:right;padding:10px 18px;font-size:14px"><strong>中文</strong> · <a href="/en">English</a> · <a href="/es">Español</a></div>
+<div style="text-align:right;padding:10px 18px;font-size:14px"><strong>中文</strong> · <a href="/en">English</a> · <a href="/es">Español</a> · <a href="https://haomingzu.com/panel" style="display:inline-block;background:#2563eb;color:#fff;padding:6px 14px;border-radius:8px;text-decoration:none;font-weight:600">客户后台</a></div>
 <header>
   <div class="wrap">
     <h1>好名租</h1>
