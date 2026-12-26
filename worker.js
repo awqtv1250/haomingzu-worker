@@ -884,14 +884,26 @@ async function authCustomer(request,env){
 }
 async function cfRecords(env,customer){
   if(!env||!env.CF_API_TOKEN) return null;
-  const h={authorization:"Bearer "+env.CF_API_TOKEN,"content-type":"application/json"};
-  const z=await (await fetch("https://api.cloudflare.com/client/v4/zones?name="+encodeURIComponent(customer.zone),{headers:h})).json();
-  if(!z.success||!z.result?.[0]) throw new Error("zone lookup failed");
-  const zid=z.result[0].id;
-  const r=await (await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records?name=${encodeURIComponent(customer.domain)}&per_page=50`,{headers:h})).json();
-  if(!r.success) throw new Error("records lookup failed");
-  return {zid,records:r.result};
+  const zid=await cfZoneId(env,customer.zone);
+  const h={authorization:"Bearer "+env.CF_API_TOKEN};
+  const seen=new Map();
+  for(const q of [`name=${encodeURIComponent(customer.domain)}`,`name.endswith=${encodeURIComponent("."+customer.domain)}`]){
+    const r=await (await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records?${q}&per_page=100`,{headers:h})).json();
+    if(!r.success) throw new Error("records lookup failed");
+    for(const rec of (r.result||[])) if(rec.name===customer.domain||rec.name.endsWith("."+customer.domain)) seen.set(rec.id,rec);
+  }
+  const records=[...seen.values()].sort((a,b)=>a.name.localeCompare(b.name)||a.type.localeCompare(b.type)||String(a.content).localeCompare(String(b.content)));
+  return {zid,records};
 }
+function hostToName(customer,hostRaw){
+  let host=String(hostRaw||"").trim().toLowerCase().replace(/\.+$/,"");
+  if(!host||host==="@") return customer.domain;
+  if(host===customer.domain) return customer.domain;
+  if(host.endsWith("."+customer.domain)) host=host.slice(0,-(customer.domain.length+1));
+  if(host.length>100||!/^[a-z0-9_][a-z0-9_-]*(\.[a-z0-9_][a-z0-9_-]*)*$/.test(host)) return null;
+  return host+"."+customer.domain;
+}
+function relHost(customer,name){return name===customer.domain?"@":name.slice(0,-(customer.domain.length+1));}
 async function handlePanel(request,env,url){
   if(url.pathname==="/panel/login"&&request.method==="POST"){
     const f=await request.formData();
@@ -912,7 +924,7 @@ async function handlePanel(request,env,url){
     if(!env||!env.CF_API_TOKEN)return fail("绑定暂时不可用，请联系 admin@haomingzu.com。");
     try{
       if(await lookupBoundCustomer(env,domain))return fail("这个域名已被占用，换一个名字试试。");
-      const existing=await cfListRecords(env,v.zone,domain);
+      const existing=await cfRecords(env,{domain,zone:v.zone});
       if(existing.records.length)return fail("这个域名已被占用，换一个名字试试。");
       const info=await lookupCode(env,code);
       if(!info)return fail("后台码不正确。刚在爱发电付款的，先凭订单号自助取码；不懂联系 admin@haomingzu.com。");
@@ -930,24 +942,42 @@ async function handlePanel(request,env,url){
     <p>刚在爱发电付款还没码？<a href="/claim">凭订单号自助取码</a>。不懂或丢失请联系 admin@haomingzu.com。</p>`);
   }
   let notice="";
+  if(url.pathname==="/panel/record/delete"&&request.method==="POST"){
+    const f=await request.formData(); const id=String(f.get("id")||"");
+    if(!env||!env.CF_API_TOKEN) notice="删除暂时不可用，请联系管理员 admin@haomingzu.com。";
+    else{
+      try{
+        const {records}=await cfRecords(env,customer);
+        const rec=records.find(r=>r.id===id);
+        if(!rec) notice="这条记录不存在或不属于你的域名。";
+        else notice=await cfDeleteRecord(env,customer.zone,id)?`已删除：${relHost(customer,rec.name)} ${rec.type} → ${rec.content}`:"删除失败，请联系管理员 admin@haomingzu.com。";
+      }catch(e){notice="删除失败，请联系管理员 admin@haomingzu.com。";}
+    }
+  }
   if(url.pathname==="/panel/record"&&request.method==="POST"){
     const f=await request.formData();
     const type=String(f.get("type")||"A").toUpperCase();
-    const content=String(f.get("content")||"").trim();
-    const valid=(type==="A"&&/^(\d{1,3}\.){3}\d{1,3}$/.test(content))||((type==="CNAME"||type==="NS")&&/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(content))||(type==="TXT"&&content.length>0&&content.length<=500);
-    if(!["A","CNAME","TXT","NS"].includes(type)||!valid) notice="解析目标格式不正确，请检查后重试。";
-    else if(!env||!env.CF_API_TOKEN) notice=`解析开通待管理员处理：请把目标 ${type} → ${content} 发给 admin@haomingzu.com，我们尽快为您设置。`;
+    let content=String(f.get("content")||"").trim(); if(type!=="TXT")content=content.replace(/\.+$/,"");
+    const name=hostToName(customer,f.get("host"));
+    const priority=Math.min(65535,Math.max(0,parseInt(f.get("priority")||"10")||10));
+    const hostOk=/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/i.test(content);
+    const valid=(type==="A"&&/^(\d{1,3}\.){3}\d{1,3}$/.test(content)&&content.split(".").every(x=>+x<=255))||((type==="CNAME"||type==="NS"||type==="MX")&&hostOk)||(type==="TXT"&&content.length>0&&content.length<=500);
+    if(!name) notice="主机记录格式不对，填 @、www、_acme-challenge 这类名字。";
+    else if(!["A","CNAME","TXT","NS","MX"].includes(type)||!valid) notice="解析目标格式不正确，请检查后重试。";
+    else if(type==="NS"&&customer.planType!=="ns") notice="NS 记录是 NS版功能，解析版请用 A/CNAME/TXT/MX。升级联系 admin@haomingzu.com。";
+    else if(!env||!env.CF_API_TOKEN) notice=`解析开通待管理员处理：请把目标 ${relHost(customer,name)} ${type} → ${content} 发给 admin@haomingzu.com，我们尽快为您设置。`;
     else{
       try{
         const {zid,records}=await cfRecords(env,customer);
-        const h={authorization:"Bearer "+env.CF_API_TOKEN,"content-type":"application/json"};
-        const existing=type==="NS"?records.find(r=>r.type===type&&r.content===content):records.find(r=>r.type===type);
-        const payload=JSON.stringify({type,name:customer.domain,content,ttl:300,proxied:false});
-        const res=existing
-          ? await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records/${existing.id}`,{method:"PUT",headers:h,body:payload})
-          : await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records`,{method:"POST",headers:h,body:payload});
-        const j=await res.json();
-        notice=j.success?`已保存：${type} → ${content}，几分钟后生效。`:"保存失败，请联系管理员 admin@haomingzu.com。";
+        if(records.length>=50) notice="记录已达 50 条上限，请先删除不用的。";
+        else if(records.some(r=>r.name===name&&r.type===type&&String(r.content).replace(/^"|"$/g,"")===content)) notice="这条记录已经存在，不用重复添加。";
+        else{
+          const h={authorization:"Bearer "+env.CF_API_TOKEN,"content-type":"application/json"};
+          const body={type,name,content,ttl:300,proxied:false}; if(type==="MX")body.priority=priority;
+          const res=await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records`,{method:"POST",headers:h,body:JSON.stringify(body)});
+          const j=await res.json();
+          notice=j.success?`已添加：${relHost(customer,name)} ${type} → ${content}${type==="MX"?"（优先级 "+priority+"）":""}，几分钟后生效。`:"保存失败："+((j.errors||[]).map(e=>e.message).join("；")||"请联系管理员 admin@haomingzu.com。");
+        }
       }catch(e){notice="保存失败，请联系管理员 admin@haomingzu.com。";}
     }
   }
@@ -957,7 +987,7 @@ async function handlePanel(request,env,url){
   }else{
     try{
       const {records}=await cfRecords(env,customer);
-      recordsHtml=records.length?`<ul>${records.map(r=>`<li>${esc(r.type)} → ${esc(r.content)}</li>`).join("")}</ul>`:"<p>暂无解析记录，请在下方添加。</p>";
+      recordsHtml=records.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th style="text-align:left;padding:6px;border-bottom:1px solid #ddd">主机记录</th><th style="text-align:left;padding:6px;border-bottom:1px solid #ddd">类型</th><th style="text-align:left;padding:6px;border-bottom:1px solid #ddd">记录值</th><th style="padding:6px;border-bottom:1px solid #ddd"></th></tr>${records.map(r=>`<tr><td style="padding:6px;border-bottom:1px solid #eee;word-break:break-all">${esc(relHost(customer,r.name))}</td><td style="padding:6px;border-bottom:1px solid #eee">${esc(r.type)}</td><td style="padding:6px;border-bottom:1px solid #eee;word-break:break-all">${esc(r.content)}${r.type==="MX"?"（优先级 "+esc(r.priority??10)+"）":""}</td><td style="padding:6px;border-bottom:1px solid #eee"><form method="post" action="/panel/record/delete" onsubmit="return confirm('删除这条记录？')"><input type="hidden" name="id" value="${esc(r.id)}"><button style="background:#fff;color:#c00;border:1px solid #c00;padding:4px 12px">删除</button></form></td></tr>`).join("")}</table></div>`:"<p>暂无解析记录，请在下方添加。</p>";
     }catch(e){recordsHtml=`<p class="msg">解析查询暂时失败，请稍后再试或联系管理员。</p>`;}
   }
   const prefix=customer.domain.split(".")[0];
@@ -967,7 +997,7 @@ async function handlePanel(request,env,url){
     <p><a href="https://afdian.com/a/haomingzu" target="_blank" rel="noopener" style="display:inline-block;background:#2563eb;color:#fff;padding:10px 22px;border-radius:8px;text-decoration:none">续费一年 ¥9.9</a></p>
     <p>客户自行续费：点击上方按钮在爱发电付款（解析版 ¥9.9/年），付款后到期自动顺延一年。请付款后联系 admin@haomingzu.com 确认域名，以免续错。</p></div>
     <div class="card"><h2>当前解析</h2>${recordsHtml}
-    <form method="post" action="/panel/record"><label>记录类型<select name="type">${customer.planType==="ns"?'<option>NS</option>':''}<option>A</option><option>CNAME</option><option>TXT</option></select></label><label>解析目标（NS/CNAME填域名，A填IP，TXT填文本）<input name="content" required></label><button>保存解析</button></form></div>
+    <form method="post" action="/panel/record"><label>主机记录（@ = 域名本身，也可填 www、_acme-challenge 等）<input name="host" placeholder="@ / www / _acme-challenge" value="@"></label><label>记录类型<select name="type"><option>A</option><option>CNAME</option><option>TXT</option><option>MX</option>${customer.planType==="ns"?'<option>NS</option>':''}</select></label><label>记录值（A填IP，CNAME/NS/MX填域名，TXT填文本）<input name="content" required></label><label>MX优先级（仅MX需要）<input name="priority" type="number" min="0" max="65535" value="10"></label><button>添加记录</button></form><p style="font-size:14px;color:#555">可添加多条记录。证书验证填主机记录 _acme-challenge、类型 TXT；网站填 @ 或 www。${customer.planType==="ns"?"注意：填了 NS 委派后，解析改到你的服务商那边，本页其他记录不再生效，TXT验证请在委派前或到服务商处添加。":""}</p></div>
     <div class="card"><h2>同名邮箱 ${esc(prefix)}@${esc(customer.zone)}</h2><p>您还没有开通同名邮箱。收件版 ¥9.9/年（转发收信），收发版 ¥39/年（能收能发）。域名违规邮箱一起封停。</p><p><a href="/email">了解同名邮箱</a>，加购请联系 admin@haomingzu.com。</p></div>
     <p>合规使用：禁止诈骗、钓鱼、赌博、色情等违法用途，违规警告后封停，严重违规立即停用。</p>`);
 }
@@ -1023,7 +1053,7 @@ async function handleAdminCodes(request,env,url){
       if(bound){
         const cm=await cfListRecords(env,"haomingzu.com",await codeMarkerName(bound.codeHash),"TXT");
         for(const r of cm.records)await cfDeleteRecord(env,"haomingzu.com",r.id);
-        const dr=await cfListRecords(env,bound.zone,domain);
+        const dr=await cfRecords(env,bound);
         for(const r of dr.records)await cfDeleteRecord(env,bound.zone,r.id);
       }
       genNote=bound?`已解绑 ${domain}，域名和码已释放。`:`${domain} 没有绑定记录。`;
