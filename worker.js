@@ -779,6 +779,7 @@ Object.assign(PAGES,{"/email":EMAIL});
 
 // ---- 客户后台 /panel ----
 const CUSTOMERS = {
+  "188294.yunzu.de": { plan: "解析版 ¥9.9/年（已付¥29.70）", start: "2026-12-26", expiry: "2027-12-26", zone: "yunzu.de", codeHash: "84d003fe57033e24412495d4d6aa1716ff8c2d64ed27b4548884b94d64af9ca9" },
   "ss1688.haomingzu.top": { plan: "解析版 ¥9.9/年", start: "2026-12-26", expiry: "2027-12-26", zone: "haomingzu.top", codeHash: "1db7328fabbcdc866a11d4679c14c2027201d882caa2fa07222d35fb67496844" },
 };
 async function sha256hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
