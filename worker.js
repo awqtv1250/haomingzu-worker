@@ -82,14 +82,14 @@ const HTML = `<!DOCTYPE html>
   .modal-card > p { font-size: 14.5px; color: var(--muted); }
   .modal-example { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 12px 14px; margin: 14px 0; font-size: 15px; text-align: center; word-break: break-all; }
   .modal-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
-  .modal-option { border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+  .modal-option { display:block; border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-decoration:none; color:inherit; cursor:pointer; } .modal-option:hover{border-color:var(--accent)}
   .modal-option.hot { border-color: var(--accent); box-shadow: 0 6px 24px rgba(37,99,235,.12); }
   .modal-option h4 { font-size: 15px; }
   .modal-option .mprice { font-size: 22px; font-weight: 700; color: var(--accent); margin: 4px 0; }
   .modal-option .mprice small { font-size: 13px; font-weight: 400; color: var(--muted); }
   .modal-option p { font-size: 13px; color: var(--muted); }
   .modal-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-  .modal-actions button { padding: 12px 16px; font-size: 15px; font-weight: 600; border-radius: 10px; cursor: pointer; border: 1px solid var(--accent); }
+  .modal-actions button, .modal-actions a { display:block; text-align:center; text-decoration:none; padding: 12px 16px; font-size: 15px; font-weight: 600; border-radius: 10px; cursor: pointer; border: 1px solid var(--accent); }
   .modal-actions .primary { background: var(--accent); color: #fff; }
   .modal-actions .primary:hover { background: var(--accent-dark); }
   .modal-actions .ghost { background: #fff; color: var(--accent); }
@@ -246,22 +246,22 @@ const HTML = `<!DOCTYPE html>
     <p>域名和邮箱一个名字，好记又专业，别人一看就知道是你的站：</p>
     <div class="modal-example">租 <strong>xxx.yunzu.de</strong>，邮箱就是 <strong>xxx@yunzu.de</strong></div>
     <div class="modal-options">
-      <div class="modal-option">
+      <a class="modal-option" href="https://afdian.com/a/haomingzu" data-addon="收件版 ¥9.9/年">
         <h4>收件版</h4>
         <div class="mprice">¥9.9<small> / 年</small></div>
         <p>转发收信到你现有邮箱，注册账号、收通知都够用。</p>
-      </div>
-      <div class="modal-option hot">
+      </a>
+      <a class="modal-option hot" href="https://afdian.com/a/haomingzu" data-addon="收发版 ¥39/年">
         <h4>收发版<span class="tag">推荐</span></h4>
         <div class="mprice">¥39<small> / 年</small></div>
         <p>能收能发，用自己的域名邮箱正式对外联系。</p>
-      </div>
+      </a>
     </div>
     <p>跟域名同名好记，一个名字全搞定。域名违规，邮箱一起封，请合规使用。</p>
     <div class="modal-actions">
-      <button class="primary" type="button" data-addon="收件版 ¥9.9/年">加购收件版 ¥9.9/年，去付款</button>
-      <button class="ghost" type="button" data-addon="收发版 ¥39/年">加购收发版 ¥39/年，去付款</button>
-      <button class="skip" type="button" data-addon="暂不需要">暂不需要，直接去付款</button>
+      <a class="primary" href="https://afdian.com/a/haomingzu" data-addon="收件版 ¥9.9/年">加购收件版 ¥9.9/年，去付款</a>
+      <a class="ghost" href="https://afdian.com/a/haomingzu" data-addon="收发版 ¥39/年">加购收发版 ¥39/年，去付款</a>
+      <a class="skip" href="https://afdian.com/a/haomingzu" data-addon="暂不需要">暂不需要，直接去付款</a>
     </div>
     <p class="modal-note">点任意按钮都会跳转爱发电付款。付款后请联系 admin@haomingzu.com，告知你的域名名字和所选邮箱版本，我们为你开通对应同名邮箱。</p>
   </div>
@@ -377,7 +377,7 @@ const HTML = `<!DOCTYPE html>
         localStorage.setItem("haomingzu_email_addon", this.getAttribute("data-addon"));
         localStorage.setItem("haomingzu_plan", currentPlan);
       } catch (err) {}
-      window.location.href = "https://afdian.com/a/haomingzu";
+      /* real <a href> handles navigation */
     });
   }
 })();
