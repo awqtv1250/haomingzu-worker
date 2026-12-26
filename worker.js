@@ -857,9 +857,48 @@ async function handlePanel(request,env,url){
     <p>合规使用：禁止诈骗、钓鱼、赌博、色情等违法用途，违规警告后封停，严重违规立即停用。</p>`);
 }
 
+// ---- 管理员发码 /admin-codes ----
+function adminPage(body,status=200){return new Response(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>管理员发码 - 好名租</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.7;color:#222}input{width:100%;padding:10px;margin:6px 0 14px;box-sizing:border-box}button{background:#2563eb;color:#fff;border:0;padding:10px 22px;border-radius:8px;cursor:pointer;margin:6px 8px 6px 0}.ghost{background:#fff;color:#2563eb;border:1px solid #2563eb}.card{border:1px solid #ddd;border-radius:12px;padding:18px;margin:16px 0}.msg{background:#fff7e6;border:1px solid #f0c36d;padding:12px;border-radius:8px}code{font-size:18px;letter-spacing:1px}textarea{width:100%;box-sizing:border-box;font-family:monospace;font-size:16px;line-height:1.8;padding:10px}</style></head><body><h1>好名租管理员发码</h1>${body}</body></html>`,{status,headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","x-robots-tag":"noindex, nofollow"}});}
+async function adminSession(env){return env&&env.ADMIN_CODE_PASSWORD?await sha256hex(env.ADMIN_CODE_PASSWORD+":admin-codes"):null;}
+async function isAdmin(request,env){
+  const expected=await adminSession(env); if(!expected) return false;
+  const m=(request.headers.get("cookie")||"").match(/(?:^|;\s*)admin_codes=([^;]+)/);
+  return !!m&&m[1]===expected;
+}
+function genCode(){
+  const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; let out="";
+  while(out.length<12){const b=new Uint8Array(16);crypto.getRandomValues(b);for(const x of b){if(x<252&&out.length<12)out+=chars[x%36];}}
+  return out;
+}
+async function handleAdminCodes(request,env,url){
+  if(url.pathname==="/admin-codes/login"&&request.method==="POST"){
+    const f=await request.formData();
+    const pw=String(f.get("password")||"");
+    if(!env||!env.ADMIN_CODE_PASSWORD) return adminPage(`<p class="msg">管理员密码尚未配置。</p>`,503);
+    if(await sha256hex(pw)!==await sha256hex(env.ADMIN_CODE_PASSWORD)) return adminPage(`<p class="msg">密码不正确。</p><p><a href="/admin-codes">返回登录</a></p>`,401);
+    return new Response(null,{status:303,headers:{location:"/admin-codes","set-cookie":`admin_codes=${await adminSession(env)}; Path=/admin-codes; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`}});
+  }
+  if(url.pathname==="/admin-codes/logout"){
+    return new Response(null,{status:303,headers:{location:"/admin-codes","set-cookie":"admin_codes=; Path=/admin-codes; HttpOnly; Secure; SameSite=Strict; Max-Age=0"}});
+  }
+  if(!(await isAdmin(request,env))){
+    const status=url.pathname==="/admin-codes/generate"?401:200;
+    return adminPage(`${status===401?'<p class="msg">请先登录。</p>':""}<form method="post" action="/admin-codes/login"><label>管理员密码<input type="password" name="password" required autocomplete="current-password"></label><button>登录</button></form>`,status);
+  }
+  let codes=[];
+  if(url.pathname==="/admin-codes/generate"&&request.method==="POST"){
+    const f=await request.formData();
+    const count=String(f.get("count")||"1")==="20"?20:1;
+    codes=Array.from({length:count},genCode);
+  }
+  const list=codes.length?`<div class="card"><h2>已生成 ${codes.length} 个后台码</h2><textarea id="codes" rows="${Math.min(codes.length,20)}" readonly>${codes.join("\n")}</textarea><br><button type="button" onclick="var t=document.getElementById('codes');t.select();if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){document.getElementById('copied').textContent='已复制';});}else{document.execCommand('copy');document.getElementById('copied').textContent='已复制';}">复制全部</button><span id="copied"></span><ul>${codes.map(c=>`<li><code>${c}</code></li>`).join("")}</ul></div>`:"";
+  return adminPage(`${list}<div class="card"><h2>生成后台码</h2><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="1"><button>生成 1 个</button></form><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="20"><button class="ghost">批量生成 20 个</button></form><p>12 位大写字母+数字。生成后发给客户，客户在客户后台用域名+后台码登录。</p></div><p><a href="/admin-codes/logout">退出登录</a></p>`);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/admin-codes" || url.pathname.startsWith("/admin-codes/")) return handleAdminCodes(request, env, url);
     if (url.pathname === "/panel" || url.pathname.startsWith("/panel/")) return handlePanel(request, env, url);
     if (PAGES[url.pathname]) {
       return new Response(PAGES[url.pathname], {
