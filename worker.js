@@ -897,7 +897,7 @@ async function handlePanel(request,env,url){
     const f=await request.formData();
     const domain=String(f.get("domain")||"").trim().toLowerCase();
     const code=String(f.get("code")||"").trim().toUpperCase();
-    if(!(await lookupCustomer(env,domain,code))) return panelPage(`<p class="msg">域名或访问码不正确。刚付款还没绑定的，先在下方「绑定开通」。</p><p><a href="/panel">返回</a></p>`);
+    if(!(await lookupCustomer(env,domain,code))) return panelPage(`<p class="msg">域名或访问码不正确。刚付款还没绑定的，先点「绑定开通」。</p><p><a href="/panel">返回</a></p>`);
     return new Response(null,{status:303,headers:{location:"/panel","set-cookie":`panel=${encodeURIComponent(domain+"|"+code)}; Path=/panel; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`}});
   }
   if(url.pathname==="/panel/bind"&&request.method==="POST"){
@@ -925,8 +925,7 @@ async function handlePanel(request,env,url){
   }
   const customer=await authCustomer(request,env);
   if(!customer){
-    return panelPage(`<div class="card"><h2>已开通，登录后台</h2><form method="post" action="/panel/login"><label>你的域名<input name="domain" placeholder="如 ss1688.haomingzu.top" required></label><label>访问码<input name="code" required></label><button>登录</button></form></div>
-    <div class="card"><h2>刚付款，绑定开通</h2><p>填你想要的域名（6 位及以上，后缀 .yunzu.de / .haoming.uk / .haomingzu.top）和后台码，点绑定开通即可自助开通。后台码只能用一次。</p><form method="post" action="/panel/bind"><label>想要的域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><label>后台码<input name="code" placeholder="12 位后台码" required></label><button>绑定开通</button></form></div>
+    return panelPage(`<div class="card"><form method="post"><label>你的域名<input name="domain" placeholder="如 abc123.yunzu.de（6 位及以上）" required></label><label>访问码<input name="code" placeholder="12 位后台码" required></label><div style="display:flex;gap:10px;flex-wrap:wrap"><button formaction="/panel/bind">绑定开通</button><button formaction="/panel/login">登录后台</button></div><p style="margin:12px 0 0">刚付款先点「绑定开通」，绑好后用域名+码点「登录后台」。后台码只能用一次。</p></form></div>
     <p>刚在爱发电付款还没码？<a href="/claim">凭订单号自助取码</a>。不懂或丢失请联系 admin@haomingzu.com。</p>`);
   }
   let notice="";
