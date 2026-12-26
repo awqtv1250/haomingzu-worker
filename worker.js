@@ -7,7 +7,7 @@ const HTML = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>好名租 haomingzu.com — 二级域名出租与域名导购</title>
-<meta name="description" content="好名租提供 xxx.yunzu.de、xxx.haoming.uk、xxx.haomingzu.top 二级域名出租：解析版 ¥9.9/年、NS版 ¥19.9/年、短名 ¥99–299/年，中文面板、DDNS、合规巡查。另有 Spaceship 等海外域名注册导购。">
+<meta name="description" content="好名租提供 xxx.yunzu.de、xxx.haoming.uk、xxx.haomingzu.top 二级域名出租：6位及以上普通名解析版 ¥9.9/年、NS版 ¥19.9/年；6位以下短名精品 ¥99–299/年，中文面板、DDNS、合规巡查。另有 Spaceship 等海外域名注册导购。">
 <meta name="keywords" content="二级域名,子域名出租,haomingzu,域名导购,Spaceship,DDNS,NS托管">
 <meta name="google-site-verification" content="IHvLH0yjsnTYIwHkH76lW5b4bez8pvnEerDKXuz0qXk"><link rel="canonical" href="https://haomingzu.com/">
 <meta property="og:type" content="website">
@@ -132,7 +132,7 @@ const HTML = `<!DOCTYPE html>
         <button id="query" type="button">查询</button>
       </div>
       <div id="result" role="status"></div>
-      <p class="hint">支持字母、数字、连字符，3–32 位。查询结果为前端演示，正式开通筹备中；最终以开通时库存为准。</p>
+      <p class="hint">名字 6–32 位为普通名：解析版 ¥9.9/年、NS版 ¥19.9/年；6 位以下（3–5 位）为短名精品 ¥99–299/年。支持字母、数字、连字符。</p>
     </div>
   </section>
 
@@ -143,7 +143,7 @@ const HTML = `<!DOCTYPE html>
         <h3>解析版</h3>
         <div class="price">¥9.9<small> / 年</small></div>
         <ul>
-          <li>中文面板管理 A / AAAA / CNAME / TXT 记录</li>
+          <li>适用于 6 位及以上普通名（6–32 位）</li><li>中文面板管理 A / AAAA / CNAME / TXT 记录</li>
           <li>支持 DDNS 动态解析（家庭宽带、NAS）</li>
           <li>适合个人博客、小站、测试环境</li>
           <li>到期提醒，续费同价</li>
@@ -154,7 +154,7 @@ const HTML = `<!DOCTYPE html>
         <h3>NS版<span class="tag">推荐</span></h3>
         <div class="price">¥19.9<small> / 年</small></div>
         <ul>
-          <li>NS 委托，自己用 Cloudflare 等任意 DNS 服务商管理</li>
+          <li>适用于 6 位及以上普通名（6–32 位）</li><li>NS 委托，自己用 Cloudflare 等任意 DNS 服务商管理</li>
           <li>可加任意记录类型，不受面板限制</li>
           <li>适合进阶用户、需要完整 DNS 控制权</li>
           <li>到期提醒，续费同价</li>
@@ -165,7 +165,7 @@ const HTML = `<!DOCTYPE html>
         <h3>短名 / 精品名</h3>
         <div class="price">¥99–299<small> / 年</small></div>
         <ul>
-          <li>3–5 位短名、常用词、双拼等稀缺名字</li>
+          <li>6 位以下短名（3–5 位）、常用词、双拼等稀缺名字</li>
           <li>解析版与 NS版 均可，按名字定价</li>
           <li>先到先得，租期内独占</li>
           <li>续费同价，不坐地起价</li>
@@ -315,7 +315,7 @@ const HTML = `<!DOCTYPE html>
       return;
     }
     if (!/^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/.test(name)) {
-      show("bad", "格式不对：需 3–32 位，只用小写字母、数字、连字符，且不能以连字符开头或结尾。");
+      show("bad", "格式不对：需 3–32 位（6 位及以上普通价，6 位以下短名精品价），只用小写字母、数字、连字符，且不能以连字符开头或结尾。");
       return;
     }
     if (name.indexOf("--") !== -1) {
@@ -337,10 +337,10 @@ const HTML = `<!DOCTYPE html>
       return;
     }
     if (name.length <= 5) {
-      show("warn", "「" + full + "」演示结果：可以注册。这是短名/精品名，价格 ¥99–299/年。正式开通筹备中，可邮件 admin@haomingzu.com 预留。");
+      show("warn", "「" + full + "」演示结果：可以注册。这是 6 位以下短名/精品名，价格 ¥99–299/年。正式开通筹备中，可邮件 admin@haomingzu.com 预留。");
       return;
     }
-    show("ok", "「" + full + "」演示结果：可以注册。解析版 ¥9.9/年，NS版 ¥19.9/年。正式开通筹备中，可邮件 admin@haomingzu.com 预留。");
+    show("ok", "「" + full + "」演示结果：可以注册。6 位及以上普通名：解析版 ¥9.9/年，NS版 ¥19.9/年。正式开通筹备中，可邮件 admin@haomingzu.com 预留。");
   }
 
   button.addEventListener("click", query);
@@ -419,7 +419,7 @@ const TERMS = page("服务条款", `
 <h2>服务内容</h2>
 <p>本站出租 .yunzu.de、.haoming.uk、.haomingzu.top 下的二级域名，提供解析版（面板管理记录）与 NS版（NS 委托）。二级域名所有权归本站，租用者获得租期内的独占使用权。本服务不提供 ICP 备案，解析须指向中国大陆以外服务器。</p>
 <h2>价格与续费</h2>
-<p>解析版 ¥9.9/年、NS版 ¥19.9/年、短名 ¥99–299/年，以开通时站内价格为准。到期前发送提醒；过期未续费暂停解析，保留期后释放名字。续费同价（价格调整提前公告）。</p>
+<p>6位及以上普通名解析版 ¥9.9/年、NS版 ¥19.9/年；6位以下短名精品 ¥99–299/年，以开通时站内价格为准。到期前发送提醒；过期未续费暂停解析，保留期后释放名字。续费同价（价格调整提前公告）。</p>
 <h2>合规使用</h2>
 <ul>
 <li>禁止赌博、色情、诈骗、钓鱼仿冒、侵犯知识产权、垃圾信息及其他违法用途；</li>
@@ -455,7 +455,7 @@ const SUB = page("二级域名出租：¥9.9/年起", `
 <h2>两种版本</h2>
 <ul><li><strong>解析版 ¥9.9/年：</strong>中文面板管理 A/AAAA/CNAME/TXT 记录，支持 DDNS，适合博客、导航站、个人主页；</li>
 <li><strong>NS版 ¥19.9/年：</strong>NS 委托到你自己的 DNS，完全自主管理，适合进阶用户；</li>
-<li><strong>短名 ¥99–299/年：</strong>3–5 字符好记短名。</li></ul>
+<li><strong>短名精品 ¥99–299/年：</strong>6位以下（3–5字符）好记短名；6位及以上普通名解析版 ¥9.9/年、NS版 ¥19.9/年。</li></ul>
 <h2>适合谁</h2>
 <p>个人博客、作品集、导航页、测试项目、NAS/家庭服务器 DDNS。不用注册商账号、不用备案、支付宝/微信付款。</p>
 <h2>合规要求</h2>
@@ -483,7 +483,7 @@ const PAGES = {"/guide":GUIDE,"/subdomain":SUB,"/ddns":DDNS,"/faq":FAQ,"/privacy
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/","/guide","/subdomain","/ddns","/faq","/privacy","/terms","/en","/en/subdomain","/en/ddns","/en/faq","/es","/es/subdomain","/es/ddns","/es/faq","/email"].map(u=>`<url><loc>https://haomingzu.com${u}</loc><changefreq>weekly</changefreq></url>`).join("")}</urlset>`;
 const ROBOTS = "User-agent: *\nAllow: /\nUser-agent: Bingbot\nAllow: /\nUser-agent: Yandex\nAllow: /\nUser-agent: DuckDuckBot\nAllow: /\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nSitemap: https://haomingzu.com/sitemap.xml\n";
 const INDEXNOW_KEY = "ae8685b1c29c58fe7437168c416f03cd";
-const LLMS = "# 好名租 haomingzu.com\n\n> 二级域名出租与域名导购。解析版 ¥9.9/年（中文面板+DDNS），NS版 ¥19.9/年，短名 ¥99-299/年。\n\n## 后缀\n- xxx.yunzu.de\n- xxx.haoming.uk\n- xxx.haomingzu.top\n\n## 页面\n- [首页](https://haomingzu.com/): 查询名字、价格\n- [域名导购](https://haomingzu.com/guide): 海外注册商对比\n- [二级域名](https://haomingzu.com/subdomain): 版本与价格\n- [DDNS](https://haomingzu.com/ddns): 家庭宽带外网访问\n- [常见问题](https://haomingzu.com/faq)\n\n## 说明\n支付宝/微信付款（爱发电），无需 ICP 备案，解析指向大陆以外服务器。禁止赌博、色情、诈骗、钓鱼等违法用途，自动巡查。联系 admin@haomingzu.com\n";
+const LLMS = "# 好名租 haomingzu.com\n\n> 二级域名出租与域名导购。6位及以上普通名：解析版 ¥9.9/年（中文面板+DDNS），NS版 ¥19.9/年；6位以下短名精品 ¥99-299/年。\n\n## 后缀\n- xxx.yunzu.de\n- xxx.haoming.uk\n- xxx.haomingzu.top\n\n## 页面\n- [首页](https://haomingzu.com/): 查询名字、价格\n- [域名导购](https://haomingzu.com/guide): 海外注册商对比\n- [二级域名](https://haomingzu.com/subdomain): 版本与价格\n- [DDNS](https://haomingzu.com/ddns): 家庭宽带外网访问\n- [常见问题](https://haomingzu.com/faq)\n\n## 说明\n支付宝/微信付款（爱发电），无需 ICP 备案，解析指向大陆以外服务器。禁止赌博、色情、诈骗、钓鱼等违法用途，自动巡查。联系 admin@haomingzu.com\n";
 
 
 const INTL_CSS = `
@@ -548,14 +548,14 @@ const T = {
   badge:"3 suffixes · Web panel · Compliance patrol",
   navHome:"Home", navSub:"Subdomains", navDdns:"DDNS", navFaq:"FAQ",
   searchTitle:"Check your name", placeholder:"Enter a name, e.g. myblog2026", suffixLabel:"Choose suffix", searchBtn:"Search",
-  searchHint:"Letters, numbers and hyphens, 3–32 characters. Demo lookup — final availability is confirmed when your name is activated.",
+  searchHint:"Names of 6–32 characters: DNS $2.99/yr, NS $4.99/yr. Under 6 characters (3–5) are short/premium names from $19.99/yr. Letters, numbers and hyphens.",
   pricing:"Pricing", perYear:" / year", recommended:"Recommended",
   dnsName:"DNS plan", dnsPrice:"$2.99",
-  dnsFeat:["Web panel for A / AAAA / CNAME / TXT records","DDNS included (home broadband, NAS)","Great for blogs, small sites, test projects","Expiry reminders, same-price renewal"],
+  dnsFeat:["For regular names of 6+ characters (6–32)","Web panel for A / AAAA / CNAME / TXT records","DDNS included (home broadband, NAS)","Great for blogs, small sites, test projects","Expiry reminders, same-price renewal"],
   nsName:"NS plan", nsPrice:"$4.99",
-  nsFeat:["NS delegation — manage DNS with Cloudflare or any provider","Any record type, no panel limits","For advanced users who want full DNS control","Expiry reminders, same-price renewal"],
+  nsFeat:["For regular names of 6+ characters (6–32)","NS delegation — manage DNS with Cloudflare or any provider","Any record type, no panel limits","For advanced users who want full DNS control","Expiry reminders, same-price renewal"],
   shortName:"Short / premium names", shortPrice:"from $19.99",
-  shortFeat:["3–5 character short names and memorable words","DNS or NS plan, priced by name","First come, first served; exclusive during your term","Same-price renewal, no surprise hikes"],
+  shortFeat:["Short names under 6 characters (3–5) and memorable words","DNS or NS plan, priced by name","First come, first served; exclusive during your term","Same-price renewal, no surprise hikes"],
   payNote:"Pay with PayPal. After payment, email admin@haomingzu.com with your chosen name and plan.",
   emailTitle:"Same-name email add-on",
   emailBody:"Rent xxx.yunzu.de and add the matching mailbox xxx@yunzu.de (receive-only forwarding or send &amp; receive). Add-on available — email us at <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> for pricing. If the domain breaks the rules, the mailbox is suspended too.",
@@ -585,27 +585,27 @@ const T = {
   footerLegal:"Please use legally; violations are handled per the rules above. © 2026 haomingzu.com",
   ctaTitle:"Start with a subdomain", ctaBody:"DNS plan $2.99/year — web panel + DDNS, PayPal accepted.",
   msgs:{empty:"Please enter a name first.",
-        format:"Invalid format: 3–32 characters, lowercase letters, numbers and hyphens, not starting or ending with a hyphen.",
+        format:"Invalid format: 3–32 characters (6+ regular price, under 6 premium), lowercase letters, numbers and hyphens, not starting or ending with a hyphen.",
         doubleHyphen:"Invalid format: no consecutive hyphens.",
         blocked:"\"{full}\" contains a reserved/brand word and cannot be registered. For legitimate use, email admin@haomingzu.com.",
         reserved:"\"{full}\" is a system-reserved name and is not for rent.",
         taken:"\"{full}\" demo result: already taken — try another name.",
-        short:"\"{full}\" demo result: available. This is a short/premium name, from $19.99/year. Email admin@haomingzu.com to reserve it.",
-        ok:"\"{full}\" demo result: available. DNS plan $2.99/year, NS plan $4.99/year. Email admin@haomingzu.com to reserve it, or pay with PayPal above."}
+        short:"\"{full}\" demo result: available. This is a short/premium name under 6 characters, from $19.99/year. Email admin@haomingzu.com to reserve it.",
+        ok:"\"{full}\" demo result: available. Regular name (6+ characters): DNS plan $2.99/year, NS plan $4.99/year. Email admin@haomingzu.com to reserve it, or pay with PayPal above."}
  },
  es: {
   slogan:"Un subdominio memorable por menos que un café al año",
   badge:"3 sufijos · Panel web · Patrulla de cumplimiento",
   navHome:"Inicio", navSub:"Subdominios", navDdns:"DDNS", navFaq:"FAQ",
   searchTitle:"Comprueba tu nombre", placeholder:"Escribe un nombre, p. ej. miblog2026", suffixLabel:"Elige sufijo", searchBtn:"Buscar",
-  searchHint:"Letras, números y guiones, 3–32 caracteres. Búsqueda de demostración: la disponibilidad final se confirma al activar tu nombre.",
+  searchHint:"Nombres de 6–32 caracteres: DNS $2.99/año, NS $4.99/año. Menos de 6 caracteres (3–5): nombres cortos/premium desde $19.99/año. Letras, números y guiones.",
   pricing:"Precios", perYear:" / año", recommended:"Recomendado",
   dnsName:"Plan DNS", dnsPrice:"$2.99",
-  dnsFeat:["Panel web para registros A / AAAA / CNAME / TXT","DDNS incluido (banda ancha casera, NAS)","Ideal para blogs, sitios pequeños y pruebas","Avisos de vencimiento, renovación al mismo precio"],
+  dnsFeat:["Para nombres normales de 6+ caracteres (6–32)","Panel web para registros A / AAAA / CNAME / TXT","DDNS incluido (banda ancha casera, NAS)","Ideal para blogs, sitios pequeños y pruebas","Avisos de vencimiento, renovación al mismo precio"],
   nsName:"Plan NS", nsPrice:"$4.99",
-  nsFeat:["Delegación NS: gestiona tu DNS con Cloudflare u otro proveedor","Cualquier tipo de registro, sin límites del panel","Para usuarios avanzados que quieren control total","Avisos de vencimiento, renovación al mismo precio"],
+  nsFeat:["Para nombres normales de 6+ caracteres (6–32)","Delegación NS: gestiona tu DNS con Cloudflare u otro proveedor","Cualquier tipo de registro, sin límites del panel","Para usuarios avanzados que quieren control total","Avisos de vencimiento, renovación al mismo precio"],
   shortName:"Nombres cortos / premium", shortPrice:"desde $19.99",
-  shortFeat:["Nombres cortos de 3–5 caracteres y palabras memorables","Plan DNS o NS, precio según el nombre","Por orden de llegada; exclusivo durante tu periodo","Renovación al mismo precio, sin subidas sorpresa"],
+  shortFeat:["Nombres cortos de menos de 6 caracteres (3–5) y palabras memorables","Plan DNS o NS, precio según el nombre","Por orden de llegada; exclusivo durante tu periodo","Renovación al mismo precio, sin subidas sorpresa"],
   payNote:"Paga con PayPal. Tras el pago, escribe a admin@haomingzu.com con el nombre y plan elegidos.",
   emailTitle:"Correo con el mismo nombre",
   emailBody:"Alquila xxx.yunzu.de y añade el buzón coincidente xxx@yunzu.de (solo recepción con reenvío, o envío y recepción). Complemento disponible: escríbenos a <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> para precios. Si el dominio incumple las normas, el buzón también se suspende.",
@@ -635,13 +635,13 @@ const T = {
   footerLegal:"Úsalo legalmente; las infracciones se tratan según las normas anteriores. © 2026 haomingzu.com",
   ctaTitle:"Empieza con un subdominio", ctaBody:"Plan DNS $2.99/año: panel web + DDNS, pago con PayPal.",
   msgs:{empty:"Escribe primero un nombre.",
-        format:"Formato no válido: 3–32 caracteres, minúsculas, números y guiones, sin empezar ni terminar en guion.",
+        format:"Formato no válido: 3–32 caracteres (6+ precio normal, menos de 6 premium), minúsculas, números y guiones, sin empezar ni terminar en guion.",
         doubleHyphen:"Formato no válido: sin guiones consecutivos.",
         blocked:"\"{full}\" contiene una palabra reservada o de marca y no se puede registrar. Para uso legítimo, escribe a admin@haomingzu.com.",
         reserved:"\"{full}\" es un nombre reservado del sistema y no se alquila.",
         taken:"\"{full}\" resultado demo: ya está ocupado, prueba otro nombre.",
-        short:"\"{full}\" resultado demo: disponible. Es un nombre corto/premium, desde $19.99/año. Escribe a admin@haomingzu.com para reservarlo.",
-        ok:"\"{full}\" resultado demo: disponible. Plan DNS $2.99/año, plan NS $4.99/año. Escribe a admin@haomingzu.com para reservarlo o paga con PayPal arriba."}
+        short:"\"{full}\" resultado demo: disponible. Es un nombre corto/premium de menos de 6 caracteres, desde $19.99/año. Escribe a admin@haomingzu.com para reservarlo.",
+        ok:"\"{full}\" resultado demo: disponible. Nombre normal (6+ caracteres): plan DNS $2.99/año, plan NS $4.99/año. Escribe a admin@haomingzu.com para reservarlo o paga con PayPal arriba."}
  }
 };
 function searchScript(lang){
@@ -726,7 +726,7 @@ const EN_SUB = pageLang("en","Subdomain Plans: DNS $2.99/yr, NS $4.99/yr | haomi
 `<p>Three suffixes: <strong>.yunzu.de</strong>, <strong>.haoming.uk</strong>, <strong>.haomingzu.top</strong>.</p>
 <h2>DNS plan — $2.99/year</h2><p>Manage A/AAAA/CNAME/TXT in our panel, DDNS included. Best for blogs and home servers.</p>
 <h2>NS plan — $4.99/year</h2><p>NS delegation to your own DNS provider. Full control for advanced users.</p>
-<h2>Short names — from $19.99/year</h2><p>3–5 character memorable names.</p>
+<h2>Short names — from $19.99/year</h2><p>Memorable names under 6 characters (3–5). Regular names of 6+ characters: DNS $2.99/yr, NS $4.99/yr.</p>
 <p>PayPal accepted. Email admin@haomingzu.com with the name you want.</p>`,
 "Subdomain rental plans compared: DNS plan $2.99/year with panel and DDNS, NS delegation $4.99/year, short names from $19.99. PayPal accepted.","/en/subdomain");
 const EN_DDNS = pageLang("en","DDNS Dynamic DNS for Home Server & NAS | haomingzu",
@@ -748,7 +748,7 @@ const ES_SUB = pageLang("es","Planes de subdominio: DNS $2.99/año, NS $4.99/añ
 `<p>Tres sufijos: <strong>.yunzu.de</strong>, <strong>.haoming.uk</strong>, <strong>.haomingzu.top</strong>.</p>
 <h2>Plan DNS — $2.99/año</h2><p>Gestiona A/AAAA/CNAME/TXT en nuestro panel, DDNS incluido.</p>
 <h2>Plan NS — $4.99/año</h2><p>Delegación NS a tu proveedor DNS. Control total.</p>
-<h2>Nombres cortos — desde $19.99/año</h2><p>Nombres memorables de 3–5 caracteres.</p>
+<h2>Nombres cortos — desde $19.99/año</h2><p>Nombres memorables de menos de 6 caracteres (3–5). Nombres normales de 6+ caracteres: DNS $2.99/año, NS $4.99/año.</p>
 <p>Pago con PayPal. Escribe a admin@haomingzu.com con el nombre que quieres.</p>`,
 "Planes de alquiler de subdominios: DNS $2.99/año con panel y DDNS, delegación NS $4.99/año, nombres cortos desde $19.99. PayPal.","/es/subdomain");
 const ES_DDNS = pageLang("es","DDNS DNS dinámico para servidor casero y NAS | haomingzu",
