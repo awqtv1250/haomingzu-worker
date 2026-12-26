@@ -777,9 +777,87 @@ const EMAIL = page("同名邮箱：收件版 ¥9.9/年，收发版 ¥39/年", `
 "同名邮箱加购：租 xxx.yunzu.de 配 xxx@yunzu.de，收件版 ¥9.9/年转发收信，收发版 ¥39/年能收能发，域名违规邮箱一起封。","/email");
 Object.assign(PAGES,{"/email":EMAIL});
 
+// ---- 客户后台 /panel ----
+const CUSTOMERS = {
+  "ss1688.haomingzu.com": { plan: "解析版 ¥9.9/年", start: "2026-12-26", expiry: "2027-12-26", zone: "haomingzu.com", codeHash: "1db7328fabbcdc866a11d4679c14c2027201d882caa2fa07222d35fb67496844" },
+};
+async function sha256hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function panelPage(body){return new Response(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>客户后台 - 好名租</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.7;color:#222}input,select{width:100%;padding:10px;margin:6px 0 14px;box-sizing:border-box}button{background:#2563eb;color:#fff;border:0;padding:10px 22px;border-radius:8px;cursor:pointer}.card{border:1px solid #ddd;border-radius:12px;padding:18px;margin:16px 0}.msg{background:#fff7e6;border:1px solid #f0c36d;padding:12px;border-radius:8px}</style></head><body><h1>好名租客户后台</h1>${body}</body></html>`,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});}
+async function authCustomer(request){
+  const cookie=request.headers.get("cookie")||"";
+  const m=cookie.match(/(?:^|;\s*)panel=([^;]+)/); if(!m) return null;
+  try{const [domain,code]=decodeURIComponent(m[1]).split("|");const c=CUSTOMERS[domain];if(!c||!code)return null;
+  if(await sha256hex(code)!==c.codeHash)return null;return{domain,...c};}catch{return null;}
+}
+async function cfRecords(env,customer){
+  if(!env||!env.CF_API_TOKEN) return null;
+  const h={authorization:"Bearer "+env.CF_API_TOKEN,"content-type":"application/json"};
+  const z=await (await fetch("https://api.cloudflare.com/client/v4/zones?name="+encodeURIComponent(customer.zone),{headers:h})).json();
+  if(!z.success||!z.result?.[0]) throw new Error("zone lookup failed");
+  const zid=z.result[0].id;
+  const r=await (await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records?name=${encodeURIComponent(customer.domain)}&per_page=50`,{headers:h})).json();
+  if(!r.success) throw new Error("records lookup failed");
+  return {zid,records:r.result};
+}
+async function handlePanel(request,env,url){
+  if(url.pathname==="/panel/login"&&request.method==="POST"){
+    const f=await request.formData();
+    const domain=String(f.get("domain")||"").trim().toLowerCase();
+    const code=String(f.get("code")||"").trim().toUpperCase();
+    const c=CUSTOMERS[domain];
+    if(!c||await sha256hex(code)!==c.codeHash) return panelPage(`<p class="msg">域名或访问码不正确。</p><p><a href="/panel">返回登录</a></p>`);
+    return new Response(null,{status:303,headers:{location:"/panel","set-cookie":`panel=${encodeURIComponent(domain+"|"+code)}; Path=/panel; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`}});
+  }
+  const customer=await authCustomer(request);
+  if(!customer){
+    return panelPage(`<form method="post" action="/panel/login"><label>你的域名<input name="domain" placeholder="如 ss1688.haomingzu.com" required></label><label>访问码<input name="code" required></label><button>登录</button></form><p>访问码开通时由管理员发放，丢失请联系 admin@haomingzu.com。</p>`);
+  }
+  let notice="";
+  if(url.pathname==="/panel/record"&&request.method==="POST"){
+    const f=await request.formData();
+    const type=String(f.get("type")||"A").toUpperCase();
+    const content=String(f.get("content")||"").trim();
+    const valid=(type==="A"&&/^(\d{1,3}\.){3}\d{1,3}$/.test(content))||(type==="CNAME"&&/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(content))||(type==="TXT"&&content.length>0&&content.length<=500);
+    if(!["A","CNAME","TXT"].includes(type)||!valid) notice="解析目标格式不正确，请检查后重试。";
+    else if(!env||!env.CF_API_TOKEN) notice=`解析开通待管理员处理：请把目标 ${type} → ${content} 发给 admin@haomingzu.com，我们尽快为您设置。`;
+    else{
+      try{
+        const {zid,records}=await cfRecords(env,customer);
+        const h={authorization:"Bearer "+env.CF_API_TOKEN,"content-type":"application/json"};
+        const existing=records.find(r=>r.type===type);
+        const payload=JSON.stringify({type,name:customer.domain,content,ttl:300,proxied:false});
+        const res=existing
+          ? await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records/${existing.id}`,{method:"PUT",headers:h,body:payload})
+          : await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records`,{method:"POST",headers:h,body:payload});
+        const j=await res.json();
+        notice=j.success?`已保存：${type} → ${content}，几分钟后生效。`:"保存失败，请联系管理员 admin@haomingzu.com。";
+      }catch(e){notice="保存失败，请联系管理员 admin@haomingzu.com。";}
+    }
+  }
+  let recordsHtml;
+  if(!env||!env.CF_API_TOKEN){
+    recordsHtml=`<p class="msg">解析开通待管理员处理：提交下方表单后，请把解析目标发给 admin@haomingzu.com，我们尽快为您设置。</p>`;
+  }else{
+    try{
+      const {records}=await cfRecords(env,customer);
+      recordsHtml=records.length?`<ul>${records.map(r=>`<li>${esc(r.type)} → ${esc(r.content)}</li>`).join("")}</ul>`:"<p>暂无解析记录，请在下方添加。</p>";
+    }catch(e){recordsHtml=`<p class="msg">解析查询暂时失败，请稍后再试或联系管理员。</p>`;}
+  }
+  const prefix=customer.domain.split(".")[0];
+  return panelPage(`
+    ${notice?`<p class="msg">${esc(notice)}</p>`:""}
+    <div class="card"><h2>${esc(customer.domain)}</h2><p>版本：${esc(customer.plan)}<br>开通：${esc(customer.start)}<br>到期：${esc(customer.expiry)}</p></div>
+    <div class="card"><h2>当前解析</h2>${recordsHtml}
+    <form method="post" action="/panel/record"><label>记录类型<select name="type"><option>A</option><option>CNAME</option><option>TXT</option></select></label><label>解析目标（A填IP，CNAME填域名，TXT填文本）<input name="content" required></label><button>保存解析</button></form></div>
+    <div class="card"><h2>同名邮箱 ${esc(prefix)}@${esc(customer.zone)}</h2><p>您还没有开通同名邮箱。收件版 ¥9.9/年（转发收信），收发版 ¥39/年（能收能发）。域名违规邮箱一起封停。</p><p><a href="/email">了解同名邮箱</a>，加购请联系 admin@haomingzu.com。</p></div>
+    <p>合规使用：禁止诈骗、钓鱼、赌博、色情等违法用途，违规警告后封停，严重违规立即停用。</p>`);
+}
+
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/panel" || url.pathname.startsWith("/panel/")) return handlePanel(request, env, url);
     if (PAGES[url.pathname]) {
       return new Response(PAGES[url.pathname], {
         headers: { "content-type": "text/html; charset=utf-8", "cache-control": "public, max-age=300", "x-content-type-options": "nosniff" },
