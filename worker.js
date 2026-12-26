@@ -786,14 +786,101 @@ const CUSTOMERS = {
   "188294.yunzu.de": { plan: "解析版 ¥9.9/年", start: "2026-12-26", expiry: "2027-12-26", zone: "yunzu.de", codeHash: "84d003fe57033e24412495d4d6aa1716ff8c2d64ed27b4548884b94d64af9ca9" },
   "ss1688.haomingzu.top": { plan: "解析版 ¥9.9/年", start: "2026-12-26", expiry: "2027-12-26", zone: "haomingzu.top", codeHash: "1db7328fabbcdc866a11d4679c14c2027201d882caa2fa07222d35fb67496844" },
 };
+// 已手动发出的后台码（只存哈希，绑定后写入已用标记作废）：哈希 -> 年数
+const SEED_CODES = {
+  "b7dd0fb11d5cd06acc02c2335f941fdf6145afcbe4b40feace2e6bde06685773": 1,
+  "1a5fdf80f6a93a7747faf6f13d296272a504da751443d2a9d9068d02acc9a680": 1,
+};
+const SUFFIXES = ["yunzu.de","haoming.uk","haomingzu.top"];
+const RESERVED_WORDS = ["www","admin","api","mail","ftp","ns","ns1","ns2","dns","cdn","blog","shop","store","support","help","test","demo","root","system","haomingzu","haoming","abuse","postmaster","webmaster"];
+const BLOCKED_WORDS = ["alipay","wechat","weixin","bank","gov","taobao","tmall","jd","qq","baidu","tencent","alibaba","apple","google","microsoft","paypal","visa","mastercard","police","gongan","casino","bet","gambling","porn","sex","xxx","phishing","login-verify","zhifubao","yinhang","duchang","bocai","seqing","zhapian"];
 async function sha256hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function panelPage(body){return new Response(`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>客户后台 - 好名租</title><style>body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.7;color:#222}input,select{width:100%;padding:10px;margin:6px 0 14px;box-sizing:border-box}button{background:#2563eb;color:#fff;border:0;padding:10px 22px;border-radius:8px;cursor:pointer}.card{border:1px solid #ddd;border-radius:12px;padding:18px;margin:16px 0}.msg{background:#fff7e6;border:1px solid #f0c36d;padding:12px;border-radius:8px}</style></head><body><h1>好名租客户后台</h1>${body}</body></html>`,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});}
-async function authCustomer(request){
+// ---- 绑定存储：用 haomingzu.com 区 TXT 标记存码池/绑定关系（无 KV）----
+const _zoneCache={};
+async function cfZoneId(env,zone){
+  if(_zoneCache[zone])return _zoneCache[zone];
+  const h={authorization:"Bearer "+env.CF_API_TOKEN};
+  const z=await (await fetch("https://api.cloudflare.com/client/v4/zones?name="+encodeURIComponent(zone),{headers:h})).json();
+  if(!z.success||!z.result?.[0])throw new Error("zone lookup failed");
+  return _zoneCache[zone]=z.result[0].id;
+}
+async function cfListRecords(env,zone,name,type){
+  const zid=await cfZoneId(env,zone);
+  const h={authorization:"Bearer "+env.CF_API_TOKEN};
+  const q=`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records?name=${encodeURIComponent(name)}&per_page=50`+(type?`&type=${type}`:"");
+  const r=await (await fetch(q,{headers:h})).json();
+  if(!r.success)throw new Error("records lookup failed");
+  return {zid,records:r.result||[]};
+}
+async function cfUpsertTxt(env,name,content){
+  const {zid,records}=await cfListRecords(env,"haomingzu.com",name,"TXT");
+  const h={authorization:"Bearer "+env.CF_API_TOKEN,"content-type":"application/json"};
+  const payload=JSON.stringify({type:"TXT",name,content,ttl:300});
+  const res=records[0]
+    ? await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records/${records[0].id}`,{method:"PUT",headers:h,body:payload})
+    : await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records`,{method:"POST",headers:h,body:payload});
+  const j=await res.json(); if(!j.success)throw new Error("txt save failed");
+  return true;
+}
+async function cfDeleteRecord(env,zone,id){
+  const zid=await cfZoneId(env,zone);
+  const h={authorization:"Bearer "+env.CF_API_TOKEN};
+  const j=await (await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records/${id}`,{method:"DELETE",headers:h})).json();
+  return !!j.success;
+}
+async function codeMarkerName(codeHash){return "_code-"+codeHash.slice(0,32)+".haomingzu.com";}
+async function boundMarkerName(domain){return "_bound-"+(await sha256hex("bound:"+domain)).slice(0,32)+".haomingzu.com";}
+async function getTxtContent(env,name){
+  const {records}=await cfListRecords(env,"haomingzu.com",name,"TXT");
+  return records[0]?String(records[0].content).replace(/^"|"$/g,""):null;
+}
+// 查码：返回 {years} 未用 / {used:true} 已用 / null 无效
+async function lookupCode(env,code){
+  const hash=await sha256hex(code);
+  const marker=await getTxtContent(env,await codeMarkerName(hash));
+  if(marker){
+    if(marker.startsWith("used:"))return {used:true,hash};
+    const m=marker.match(/^unused:(\d+)$/); if(m)return {years:Math.max(1,parseInt(m[1])||1),hash};
+    return null;
+  }
+  if(SEED_CODES[hash])return {years:SEED_CODES[hash],hash};
+  return null;
+}
+async function lookupBoundCustomer(env,domain){
+  const content=await getTxtContent(env,await boundMarkerName(domain));
+  if(!content)return null;
+  const parts=content.split("|"); // v1|codeHash|start|expiry|years
+  if(parts[0]!=="v1"||!parts[1])return null;
+  const zone=SUFFIXES.find(z=>domain.endsWith("."+z)); if(!zone)return null;
+  return {domain,plan:"解析版 ¥9.9/年",start:parts[2]||"",expiry:parts[3]||"",zone,codeHash:parts[1]};
+}
+async function lookupCustomer(env,domain,code){
+  if(!domain||!code)return null;
+  const hash=await sha256hex(code);
+  const c=CUSTOMERS[domain];
+  if(c)return hash===c.codeHash?{domain,...c}:null;
+  if(!env||!env.CF_API_TOKEN)return null;
+  try{const b=await lookupBoundCustomer(env,domain);return b&&b.codeHash===hash?b:null;}catch{return null;}
+}
+function todayCN(){return new Date(Date.now()+8*3600*1000).toISOString().slice(0,10);}
+function addYears(dateStr,years){const d=new Date(dateStr+"T00:00:00Z");d.setUTCFullYear(d.getUTCFullYear()+years);return d.toISOString().slice(0,10);}
+function validateBindDomain(domain){
+  const zone=SUFFIXES.find(z=>domain.endsWith("."+z));
+  if(!zone)return {error:"域名后缀不对，只能选 xxx.yunzu.de / xxx.haoming.uk / xxx.haomingzu.top。"};
+  const prefix=domain.slice(0,-(zone.length+1));
+  if(prefix.includes("."))return {error:"只能绑一层名字，如 abc123."+zone+"。"};
+  if(!/^[a-z0-9][a-z0-9-]{4,30}[a-z0-9]$/.test(prefix)||prefix.includes("--"))
+    return {error:"名字需 6–32 位，只用小写字母、数字、连字符，且不能以连字符开头或结尾。6 位以下短名是精品价，请联系 admin@haomingzu.com。"};
+  if(RESERVED_WORDS.includes(prefix)||BLOCKED_WORDS.some(w=>prefix.includes(w)))
+    return {error:"这个名字含保留/品牌词，不能注册。如为正规用途请联系 admin@haomingzu.com。"};
+  return {zone,prefix};
+}
+async function authCustomer(request,env){
   const cookie=request.headers.get("cookie")||"";
   const m=cookie.match(/(?:^|;\s*)panel=([^;]+)/); if(!m) return null;
-  try{const [domain,code]=decodeURIComponent(m[1]).split("|");const c=CUSTOMERS[domain];if(!c||!code)return null;
-  if(await sha256hex(code)!==c.codeHash)return null;return{domain,...c};}catch{return null;}
+  try{const [domain,code]=decodeURIComponent(m[1]).split("|");return await lookupCustomer(env,domain,code);}catch{return null;}
 }
 async function cfRecords(env,customer){
   if(!env||!env.CF_API_TOKEN) return null;
@@ -810,13 +897,37 @@ async function handlePanel(request,env,url){
     const f=await request.formData();
     const domain=String(f.get("domain")||"").trim().toLowerCase();
     const code=String(f.get("code")||"").trim().toUpperCase();
-    const c=CUSTOMERS[domain];
-    if(!c||await sha256hex(code)!==c.codeHash) return panelPage(`<p class="msg">域名或访问码不正确。</p><p><a href="/panel">返回登录</a></p>`);
+    if(!(await lookupCustomer(env,domain,code))) return panelPage(`<p class="msg">域名或访问码不正确。刚付款还没绑定的，先在下方「绑定开通」。</p><p><a href="/panel">返回</a></p>`);
     return new Response(null,{status:303,headers:{location:"/panel","set-cookie":`panel=${encodeURIComponent(domain+"|"+code)}; Path=/panel; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`}});
   }
-  const customer=await authCustomer(request);
+  if(url.pathname==="/panel/bind"&&request.method==="POST"){
+    const f=await request.formData();
+    const domain=String(f.get("domain")||"").trim().toLowerCase();
+    const code=String(f.get("code")||"").trim().toUpperCase();
+    const fail=msg=>panelPage(`<p class="msg">${esc(msg)}</p><p><a href="/panel">返回客户后台</a></p>`);
+    const v=validateBindDomain(domain);
+    if(v.error)return fail(v.error);
+    if(!/^[A-Z0-9]{12}$/.test(code))return fail("后台码格式不对，应为 12 位大写字母+数字。");
+    if(CUSTOMERS[domain])return fail("这个域名已被占用，换一个名字试试。");
+    if(!env||!env.CF_API_TOKEN)return fail("绑定暂时不可用，请联系 admin@haomingzu.com。");
+    try{
+      if(await lookupBoundCustomer(env,domain))return fail("这个域名已被占用，换一个名字试试。");
+      const existing=await cfListRecords(env,v.zone,domain);
+      if(existing.records.length)return fail("这个域名已被占用，换一个名字试试。");
+      const info=await lookupCode(env,code);
+      if(!info)return fail("后台码不正确。刚在爱发电付款的，先凭订单号自助取码；不懂联系 admin@haomingzu.com。");
+      if(info.used)return fail("这个后台码已经用过了，不能重复绑定。");
+      const start=todayCN(), expiry=addYears(start,info.years);
+      await cfUpsertTxt(env,await boundMarkerName(domain),`v1|${info.hash}|${start}|${expiry}|${info.years}`);
+      await cfUpsertTxt(env,await codeMarkerName(info.hash),`used:${domain}`);
+      return new Response(null,{status:303,headers:{location:"/panel","set-cookie":`panel=${encodeURIComponent(domain+"|"+code)}; Path=/panel; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`}});
+    }catch(e){return fail("绑定失败，请稍后再试或联系 admin@haomingzu.com。");}
+  }
+  const customer=await authCustomer(request,env);
   if(!customer){
-    return panelPage(`<form method="post" action="/panel/login"><label>你的域名<input name="domain" placeholder="如 ss1688.haomingzu.top" required></label><label>访问码<input name="code" required></label><button>登录</button></form><p>刚在爱发电付款？<a href="/claim">凭订单号自助取码</a>。丢失请联系 admin@haomingzu.com。</p>`);
+    return panelPage(`<div class="card"><h2>已开通，登录后台</h2><form method="post" action="/panel/login"><label>你的域名<input name="domain" placeholder="如 ss1688.haomingzu.top" required></label><label>访问码<input name="code" required></label><button>登录</button></form></div>
+    <div class="card"><h2>刚付款，绑定开通</h2><p>填你想要的域名（6 位及以上，后缀 .yunzu.de / .haoming.uk / .haomingzu.top）和后台码，点绑定开通即可自助开通。后台码只能用一次。</p><form method="post" action="/panel/bind"><label>想要的域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><label>后台码<input name="code" placeholder="12 位后台码" required></label><button>绑定开通</button></form></div>
+    <p>刚在爱发电付款还没码？<a href="/claim">凭订单号自助取码</a>。不懂或丢失请联系 admin@haomingzu.com。</p>`);
   }
   let notice="";
   if(url.pathname==="/panel/record"&&request.method==="POST"){
@@ -889,14 +1000,36 @@ async function handleAdminCodes(request,env,url){
     const status=url.pathname==="/admin-codes/generate"?401:200;
     return adminPage(`${status===401?'<p class="msg">请先登录。</p>':""}<form method="post" action="/admin-codes/login"><label>管理员密码<input type="password" name="password" required autocomplete="current-password"></label><button>登录</button></form>`,status);
   }
-  let codes=[];
+  let codes=[],genNote="";
   if(url.pathname==="/admin-codes/generate"&&request.method==="POST"){
     const f=await request.formData();
     const count=String(f.get("count")||"1")==="20"?20:1;
+    const years=Math.min(10,Math.max(1,parseInt(f.get("years")||"1")||1));
     codes=Array.from({length:count},genCode);
+    if(env&&env.CF_API_TOKEN){
+      try{for(const c of codes)await cfUpsertTxt(env,await codeMarkerName(await sha256hex(c)),`unused:${years}`);
+      genNote=`已存入码池（${years} 年），客户可在客户后台绑定开通，码只能用一次。`;}
+      catch(e){genNote="码已生成但存入码池失败，请勿发出，稍后重试。";}
+    }else genNote="未配置 CF_API_TOKEN，码未存入码池，请勿发出。";
   }
-  const list=codes.length?`<div class="card"><h2>已生成 ${codes.length} 个后台码</h2><textarea id="codes" rows="${Math.min(codes.length,20)}" readonly>${codes.join("\n")}</textarea><br><button type="button" onclick="var t=document.getElementById('codes');t.select();if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){document.getElementById('copied').textContent='已复制';});}else{document.execCommand('copy');document.getElementById('copied').textContent='已复制';}">复制全部</button><span id="copied"></span><ul>${codes.map(c=>`<li><code>${c}</code></li>`).join("")}</ul></div>`:"";
-  return adminPage(`${list}<div class="card"><h2>生成后台码</h2><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="1"><button>生成 1 个</button></form><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="20"><button class="ghost">批量生成 20 个</button></form><p>12 位大写字母+数字。生成后发给客户，客户在客户后台用域名+后台码登录。</p></div><p><a href="/admin-codes/logout">退出登录</a></p>`);
+  if(url.pathname==="/admin-codes/unbind"&&request.method==="POST"){
+    const f=await request.formData();
+    const domain=String(f.get("domain")||"").trim().toLowerCase();
+    try{
+      const bound=await lookupBoundCustomer(env,domain);
+      const bm=await cfListRecords(env,"haomingzu.com",await boundMarkerName(domain),"TXT");
+      for(const r of bm.records)await cfDeleteRecord(env,"haomingzu.com",r.id);
+      if(bound){
+        const cm=await cfListRecords(env,"haomingzu.com",await codeMarkerName(bound.codeHash),"TXT");
+        for(const r of cm.records)await cfDeleteRecord(env,"haomingzu.com",r.id);
+        const dr=await cfListRecords(env,bound.zone,domain);
+        for(const r of dr.records)await cfDeleteRecord(env,bound.zone,r.id);
+      }
+      genNote=bound?`已解绑 ${domain}，域名和码已释放。`:`${domain} 没有绑定记录。`;
+    }catch(e){genNote="解绑失败，请稍后再试。";}
+  }
+  const list=(genNote?`<p class="msg">${esc(genNote)}</p>`:"")+(codes.length?`<div class="card"><h2>已生成 ${codes.length} 个后台码</h2><textarea id="codes" rows="${Math.min(codes.length,20)}" readonly>${codes.join("\n")}</textarea><br><button type="button" onclick="var t=document.getElementById('codes');t.select();if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){document.getElementById('copied').textContent='已复制';});}else{document.execCommand('copy');document.getElementById('copied').textContent='已复制';}">复制全部</button><span id="copied"></span><ul>${codes.map(c=>`<li><code>${c}</code></li>`).join("")}</ul></div>`:"");
+  return adminPage(`${list}<div class="card"><h2>生成后台码</h2><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="1"><button>生成 1 个</button></form><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="20"><button class="ghost">批量生成 20 个</button></form><p>12 位大写字母+数字。生成后发给客户，客户在客户后台填域名+后台码点「绑定开通」自助开通，码只能用一次。</p></div><div class="card"><h2>解绑域名</h2><form method="post" action="/admin-codes/unbind"><label>域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><button class="ghost">解绑释放</button></form></div><p><a href="/admin-codes/logout">退出登录</a></p>`);
 }
 
 // ---- 爱发电自动发码 /webhook/afdian + /claim ----
@@ -953,6 +1086,21 @@ async function isOrderPaid(env,orderNo){
     return !!(j.Answer&&j.Answer.some(a=>String(a.data).includes("paid:")));
   }catch{return false;}
 }
+async function orderYears(env,orderNo){
+  try{
+    let amount=null,month=null;
+    if(env&&env.ORDERS){const raw=await env.ORDERS.get("order:"+orderNo);if(raw){const j=JSON.parse(raw);amount=parseFloat(j.amount);month=j.month;}}
+    else{
+      const name=await orderMarkerName(orderNo);
+      const j=await (await fetch("https://cloudflare-dns.com/dns-query?name="+encodeURIComponent(name)+"&type=TXT",{headers:{accept:"application/dns-json"}})).json();
+      const data=j.Answer&&j.Answer[0]&&String(j.Answer[0].data);
+      const m=data&&data.match(/paid:([0-9.]+):(\d*)/); if(m){amount=parseFloat(m[1]);month=m[2]?parseInt(m[2]):null;}
+    }
+    if(month&&month>=1)return Math.min(10,month);
+    if(amount&&amount>0)return Math.min(10,Math.max(1,Math.round(amount/9.9)));
+  }catch(e){}
+  return 1;
+}
 function jsonRes(obj,status=200){return new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});}
 async function handleAfdianWebhook(request,env){
   if(request.method!=="POST")return jsonRes({ec:400,em:"method"},405);
@@ -978,7 +1126,9 @@ async function handleClaim(request,env,url){
     if(!/^\d{10,40}$/.test(orderNo))body=`<p class="msg">订单号格式不对，请填爱发电订单号（纯数字）。</p>`;
     else if(await isOrderPaid(env,orderNo)){
       const code=await orderCode(env,orderNo);
-      body=`<div class="card"><h2>你的后台码</h2><p style="font-size:26px;letter-spacing:2px"><strong>${code}</strong></p><p>请保存好。开通域名后，在 <a href="/panel">客户后台</a> 用域名+后台码登录，可自行改解析、续费。</p><p>还没定域名？把后台码和想要的域名发到 admin@haomingzu.com，我们为你开通。</p></div>`;
+      const years=await orderYears(env,orderNo);
+      if(env&&env.CF_API_TOKEN){try{const hash=await sha256hex(code);const cur=await getTxtContent(env,await codeMarkerName(hash));if(!cur)await cfUpsertTxt(env,await codeMarkerName(hash),`unused:${years}`);}catch(e){}}
+      body=`<div class="card"><h2>你的后台码</h2><p style="font-size:26px;letter-spacing:2px"><strong>${code}</strong></p><p>请保存好（${years} 年，码只能用一次）。去 <a href="/panel">客户后台</a> 填你想要的域名（6 位及以上）+ 这个后台码，点「绑定开通」自助开通，之后可自行改解析、续费。</p><p>不懂联系 admin@haomingzu.com。</p></div>`;
     }else body=`<p class="msg">还没查到这笔订单的付款记录。刚付款请等 1-2 分钟再试；仍不行请联系 admin@haomingzu.com。</p>`;
   }
   return panelPage(`<h2>付款取码</h2><div class="card"><strong>开通三步：</strong><ol style="margin:8px 0;padding-left:22px"><li>在爱发电付款，记下订单号；</li><li>回到本站，点右上角「客户后台」（或直接在本页）凭订单号自助取码；</li><li>拿到后台码后按提示开通域名。</li></ol><p style="margin:0">不懂再联系 <a href="mailto:admin@haomingzu.com">admin@haomingzu.com</a>。</p></div>${body}<form method="post" action="/claim"><label>爱发电订单号<input name="order_no" placeholder="如 2026122619382448100509420899" required></label><button>领取后台码</button></form><p><a href="/panel">← 回客户后台</a> · <a href="/">回首页</a></p>`);
