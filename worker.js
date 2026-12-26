@@ -847,7 +847,9 @@ async function handlePanel(request,env,url){
   const prefix=customer.domain.split(".")[0];
   return panelPage(`
     ${notice?`<p class="msg">${esc(notice)}</p>`:""}
-    <div class="card"><h2>${esc(customer.domain)}</h2><p>版本：${esc(customer.plan)}<br>开通：${esc(customer.start)}<br>到期：${esc(customer.expiry)}</p></div>
+    <div class="card"><h2>${esc(customer.domain)}</h2><p>版本：${esc(customer.plan)}<br>开通：${esc(customer.start)}<br>到期：${esc(customer.expiry)}</p>
+    <p><a href="https://afdian.com/a/haomingzu" target="_blank" rel="noopener" style="display:inline-block;background:#2563eb;color:#fff;padding:10px 22px;border-radius:8px;text-decoration:none">续费一年 ¥9.9</a></p>
+    <p>客户自行续费：点击上方按钮在爱发电付款（解析版 ¥9.9/年），付款后到期自动顺延一年。请付款后联系 admin@haomingzu.com 确认域名，以免续错。</p></div>
     <div class="card"><h2>当前解析</h2>${recordsHtml}
     <form method="post" action="/panel/record"><label>记录类型<select name="type"><option>A</option><option>CNAME</option><option>TXT</option></select></label><label>解析目标（A填IP，CNAME填域名，TXT填文本）<input name="content" required></label><button>保存解析</button></form></div>
     <div class="card"><h2>同名邮箱 ${esc(prefix)}@${esc(customer.zone)}</h2><p>您还没有开通同名邮箱。收件版 ¥9.9/年（转发收信），收发版 ¥39/年（能收能发）。域名违规邮箱一起封停。</p><p><a href="/email">了解同名邮箱</a>，加购请联系 admin@haomingzu.com。</p></div>
