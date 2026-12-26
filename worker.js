@@ -842,7 +842,7 @@ async function lookupCode(env,code){
   const marker=await getTxtContent(env,await codeMarkerName(hash));
   if(marker){
     if(marker.startsWith("used:"))return {used:true,hash};
-    const m=marker.match(/^unused:(\d+)$/); if(m)return {years:Math.max(1,parseInt(m[1])||1),hash};
+    const m=marker.match(/^unused:(\d+)(?::([0-9.]+|premium))?$/); if(m){const years=Math.max(1,parseInt(m[1])||1);const amount=m[2]==="premium"?99*years:(parseFloat(m[2])||0);return {years,amount,premium:amount>=99*years,hash};}
     return null;
   }
   if(SEED_CODES[hash])return {years:SEED_CODES[hash],hash};
@@ -871,8 +871,8 @@ function validateBindDomain(domain){
   if(!zone)return {error:"域名后缀不对，只能选 xxx.yunzu.de / xxx.haoming.uk / xxx.haomingzu.top。"};
   const prefix=domain.slice(0,-(zone.length+1));
   if(prefix.includes("."))return {error:"只能绑一层名字，如 abc123."+zone+"。"};
-  if(!/^[a-z0-9][a-z0-9-]{4,30}[a-z0-9]$/.test(prefix)||prefix.includes("--"))
-    return {error:"名字需 6–32 位，只用小写字母、数字、连字符，且不能以连字符开头或结尾。6 位以下短名是精品价，请联系 admin@haomingzu.com。"};
+  if(!/^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/.test(prefix)||prefix.includes("--"))
+    return {error:"名字格式不对，只用小写字母、数字、连字符，且不能以连字符开头或结尾。"};
   if(RESERVED_WORDS.includes(prefix)||BLOCKED_WORDS.some(w=>prefix.includes(w)))
     return {error:"这个名字含保留/品牌词，不能注册。如为正规用途请联系 admin@haomingzu.com。"};
   return {zone,prefix};
@@ -917,6 +917,7 @@ async function handlePanel(request,env,url){
       const info=await lookupCode(env,code);
       if(!info)return fail("后台码不正确。刚在爱发电付款的，先凭订单号自助取码；不懂联系 admin@haomingzu.com。");
       if(info.used)return fail("这个后台码已经用过了，不能重复绑定。");
+      if(v.prefix.length<6&&!info.premium)return fail("这是短名精品，需精品价付款（¥99–299/年）对应的后台码。普通码请绑 6 位及以上名字，或联系 admin@haomingzu.com。");
       const start=todayCN(), expiry=addYears(start,info.years);
       await cfUpsertTxt(env,await boundMarkerName(domain),`v1|${info.hash}|${start}|${expiry}|${info.years}`);
       await cfUpsertTxt(env,await codeMarkerName(info.hash),`used:${domain}`);
@@ -925,7 +926,7 @@ async function handlePanel(request,env,url){
   }
   const customer=await authCustomer(request,env);
   if(!customer){
-    return panelPage(`<div class="card"><form method="post"><label>你的域名<input name="domain" placeholder="如 abc123.yunzu.de（6 位及以上）" required></label><label>访问码<input name="code" placeholder="12 位后台码" required></label><div style="display:flex;gap:10px;flex-wrap:wrap"><button formaction="/panel/bind">绑定开通</button><button formaction="/panel/login">登录后台</button></div><p style="margin:12px 0 0">刚付款先点「绑定开通」，绑好后用域名+码点「登录后台」。后台码只能用一次。</p></form></div>
+    return panelPage(`<div class="card"><form method="post"><label>你的域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><label>访问码<input name="code" placeholder="12 位后台码" required></label><div style="display:flex;gap:10px;flex-wrap:wrap"><button formaction="/panel/bind">绑定开通</button><button formaction="/panel/login">登录后台</button></div><p style="margin:12px 0 0">刚付款先点「绑定开通」，绑好后用域名+码点「登录后台」。后台码只能用一次。</p></form></div>
     <p>刚在爱发电付款还没码？<a href="/claim">凭订单号自助取码</a>。不懂或丢失请联系 admin@haomingzu.com。</p>`);
   }
   let notice="";
@@ -1004,10 +1005,11 @@ async function handleAdminCodes(request,env,url){
     const f=await request.formData();
     const count=String(f.get("count")||"1")==="20"?20:1;
     const years=Math.min(10,Math.max(1,parseInt(f.get("years")||"1")||1));
+    const premium=String(f.get("kind")||"")==="premium";
     codes=Array.from({length:count},genCode);
     if(env&&env.CF_API_TOKEN){
-      try{for(const c of codes)await cfUpsertTxt(env,await codeMarkerName(await sha256hex(c)),`unused:${years}`);
-      genNote=`已存入码池（${years} 年），客户可在客户后台绑定开通，码只能用一次。`;}
+      try{for(const c of codes)await cfUpsertTxt(env,await codeMarkerName(await sha256hex(c)),`unused:${years}${premium?":premium":""}`);
+      genNote=`已存入码池（${premium?"短名精品":"普通"} ${years} 年），客户可在客户后台绑定开通，码只能用一次。`;}
       catch(e){genNote="码已生成但存入码池失败，请勿发出，稍后重试。";}
     }else genNote="未配置 CF_API_TOKEN，码未存入码池，请勿发出。";
   }
@@ -1028,7 +1030,7 @@ async function handleAdminCodes(request,env,url){
     }catch(e){genNote="解绑失败，请稍后再试。";}
   }
   const list=(genNote?`<p class="msg">${esc(genNote)}</p>`:"")+(codes.length?`<div class="card"><h2>已生成 ${codes.length} 个后台码</h2><textarea id="codes" rows="${Math.min(codes.length,20)}" readonly>${codes.join("\n")}</textarea><br><button type="button" onclick="var t=document.getElementById('codes');t.select();if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){document.getElementById('copied').textContent='已复制';});}else{document.execCommand('copy');document.getElementById('copied').textContent='已复制';}">复制全部</button><span id="copied"></span><ul>${codes.map(c=>`<li><code>${c}</code></li>`).join("")}</ul></div>`:"");
-  return adminPage(`${list}<div class="card"><h2>生成后台码</h2><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="1"><button>生成 1 个</button></form><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="20"><button class="ghost">批量生成 20 个</button></form><p>12 位大写字母+数字。生成后发给客户，客户在客户后台填域名+后台码点「绑定开通」自助开通，码只能用一次。</p></div><div class="card"><h2>解绑域名</h2><form method="post" action="/admin-codes/unbind"><label>域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><button class="ghost">解绑释放</button></form></div><p><a href="/admin-codes/logout">退出登录</a></p>`);
+  return adminPage(`${list}<div class="card"><h2>生成后台码</h2><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="1"><select name="kind"><option value="normal">普通码</option><option value="premium">短名精品码</option></select> <button>生成 1 个</button></form><form method="post" action="/admin-codes/generate" style="display:inline"><input type="hidden" name="count" value="20"><select name="kind"><option value="normal">普通码</option><option value="premium">短名精品码</option></select> <button class="ghost">批量生成 20 个</button></form><p>12 位大写字母+数字。生成后发给客户，客户在客户后台填域名+后台码点「绑定开通」自助开通，码只能用一次。</p></div><div class="card"><h2>解绑域名</h2><form method="post" action="/admin-codes/unbind"><label>域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><button class="ghost">解绑释放</button></form></div><p><a href="/admin-codes/logout">退出登录</a></p>`);
 }
 
 // ---- 爱发电自动发码 /webhook/afdian + /claim ----
@@ -1085,7 +1087,7 @@ async function isOrderPaid(env,orderNo){
     return !!(j.Answer&&j.Answer.some(a=>String(a.data).includes("paid:")));
   }catch{return false;}
 }
-async function orderYears(env,orderNo){
+async function orderInfo(env,orderNo){
   try{
     let amount=null,month=null;
     if(env&&env.ORDERS){const raw=await env.ORDERS.get("order:"+orderNo);if(raw){const j=JSON.parse(raw);amount=parseFloat(j.amount);month=j.month;}}
@@ -1095,10 +1097,11 @@ async function orderYears(env,orderNo){
       const data=j.Answer&&j.Answer[0]&&String(j.Answer[0].data);
       const m=data&&data.match(/paid:([0-9.]+):(\d*)/); if(m){amount=parseFloat(m[1]);month=m[2]?parseInt(m[2]):null;}
     }
-    if(month&&month>=1)return Math.min(10,month);
-    if(amount&&amount>0)return Math.min(10,Math.max(1,Math.round(amount/9.9)));
+    if(amount&&amount>=99){const years=Math.min(10,Math.max(1,Math.round(amount/99)));return {years,amount,premium:true};}
+    if(month&&month>=1)return {years:Math.min(10,month),amount:amount||0,premium:false};
+    if(amount&&amount>0)return {years:Math.min(10,Math.max(1,Math.round(amount/9.9))),amount,premium:false};
   }catch(e){}
-  return 1;
+  return {years:1,amount:0,premium:false};
 }
 function jsonRes(obj,status=200){return new Response(JSON.stringify(obj),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});}
 async function handleAfdianWebhook(request,env){
@@ -1125,9 +1128,9 @@ async function handleClaim(request,env,url){
     if(!/^\d{10,40}$/.test(orderNo))body=`<p class="msg">订单号格式不对，请填爱发电订单号（纯数字）。</p>`;
     else if(await isOrderPaid(env,orderNo)){
       const code=await orderCode(env,orderNo);
-      const years=await orderYears(env,orderNo);
-      if(env&&env.CF_API_TOKEN){try{const hash=await sha256hex(code);const cur=await getTxtContent(env,await codeMarkerName(hash));if(!cur)await cfUpsertTxt(env,await codeMarkerName(hash),`unused:${years}`);}catch(e){}}
-      body=`<div class="card"><h2>你的后台码</h2><p style="font-size:26px;letter-spacing:2px"><strong>${code}</strong></p><p>请保存好（${years} 年，码只能用一次）。去 <a href="/panel">客户后台</a> 填你想要的域名（6 位及以上）+ 这个后台码，点「绑定开通」自助开通，之后可自行改解析、续费。</p><p>不懂联系 admin@haomingzu.com。</p></div>`;
+      const oi=await orderInfo(env,orderNo);const years=oi.years;
+      if(env&&env.CF_API_TOKEN){try{const hash=await sha256hex(code);const cur=await getTxtContent(env,await codeMarkerName(hash));if(!cur)await cfUpsertTxt(env,await codeMarkerName(hash),`unused:${years}:${oi.amount||0}`);}catch(e){}}
+      body=`<div class="card"><h2>你的后台码</h2><p style="font-size:26px;letter-spacing:2px"><strong>${code}</strong></p><p>请保存好（${years} 年，码只能用一次）。去 <a href="/panel">客户后台</a> 填你想要的域名 + 这个后台码，点「绑定开通」自助开通，之后可自行改解析、续费。</p><p>不懂联系 admin@haomingzu.com。</p></div>`;
     }else body=`<p class="msg">还没查到这笔订单的付款记录。刚付款请等 1-2 分钟再试；仍不行请联系 admin@haomingzu.com。</p>`;
   }
   return panelPage(`<h2>付款取码</h2><div class="card"><strong>开通三步：</strong><ol style="margin:8px 0;padding-left:22px"><li>在爱发电付款，记下订单号；</li><li>回到本站，点右上角「客户后台」（或直接在本页）凭订单号自助取码；</li><li>拿到后台码后按提示开通域名。</li></ol><p style="margin:0">不懂再联系 <a href="mailto:admin@haomingzu.com">admin@haomingzu.com</a>。</p></div>${body}<form method="post" action="/claim"><label>爱发电订单号<input name="order_no" placeholder="如 2026122619382448100509420899" required></label><button>领取后台码</button></form><p><a href="/panel">← 回客户后台</a> · <a href="/">回首页</a></p>`);
