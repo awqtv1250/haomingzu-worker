@@ -174,6 +174,10 @@ const HTML = `<!DOCTYPE html>
       </div>
     </div>
     <p class="hint">正式开通筹备中，价格为拟定价，开通时以站内公告为准。</p>
+    <div class="card" style="margin-top:16px;border:2px solid #2563eb;background:#eff6ff">
+      <h3 style="margin-top:0">付款后怎么开通？</h3>
+      <p style="margin:0;line-height:1.9">付款后回到本站，点右上角 <a href="/panel"><strong>「客户后台」</strong></a> → 凭爱发电订单号<a href="/claim"><strong>自助取码</strong></a> → 按提示开通。不懂再联系 <a href="mailto:admin@haomingzu.com">admin@haomingzu.com</a>。</p>
+    </div>
   </section>
 
   <section>
@@ -263,7 +267,7 @@ const HTML = `<!DOCTYPE html>
       <a class="ghost" href="https://afdian.com/a/haomingzu" data-addon="收发版 ¥39/年">加购收发版 ¥39/年，去付款</a>
       <a class="skip" href="https://afdian.com/a/haomingzu" data-addon="暂不需要">暂不需要，直接去付款</a>
     </div>
-    <p class="modal-note">点任意按钮都会跳转爱发电付款。付款后请联系 admin@haomingzu.com，告知你的域名名字和所选邮箱版本，我们为你开通对应同名邮箱。</p>
+    <p class="modal-note">点任意按钮都会跳转爱发电付款。<strong>付款后回到本站，点右上角「客户后台」→ 凭订单号自助取码 → 开通</strong>；加购了同名邮箱的，取码时一并告知所选版本。不懂再联系 <a href="mailto:admin@haomingzu.com">admin@haomingzu.com</a>。</p>
   </div>
 </div>
 
@@ -977,7 +981,7 @@ async function handleClaim(request,env,url){
       body=`<div class="card"><h2>你的后台码</h2><p style="font-size:26px;letter-spacing:2px"><strong>${code}</strong></p><p>请保存好。开通域名后，在 <a href="/panel">客户后台</a> 用域名+后台码登录，可自行改解析、续费。</p><p>还没定域名？把后台码和想要的域名发到 admin@haomingzu.com，我们为你开通。</p></div>`;
     }else body=`<p class="msg">还没查到这笔订单的付款记录。刚付款请等 1-2 分钟再试；仍不行请联系 admin@haomingzu.com。</p>`;
   }
-  return panelPage(`<h2>付款取码</h2><p>在爱发电付款后，填订单号自助领取后台码。</p>${body}<form method="post" action="/claim"><label>爱发电订单号<input name="order_no" placeholder="如 2026122619382448100509420899" required></label><button>领取后台码</button></form>`);
+  return panelPage(`<h2>付款取码</h2><div class="card"><strong>开通三步：</strong><ol style="margin:8px 0;padding-left:22px"><li>在爱发电付款，记下订单号；</li><li>回到本站，点右上角「客户后台」（或直接在本页）凭订单号自助取码；</li><li>拿到后台码后按提示开通域名。</li></ol><p style="margin:0">不懂再联系 <a href="mailto:admin@haomingzu.com">admin@haomingzu.com</a>。</p></div>${body}<form method="post" action="/claim"><label>爱发电订单号<input name="order_no" placeholder="如 2026122619382448100509420899" required></label><button>领取后台码</button></form><p><a href="/panel">← 回客户后台</a> · <a href="/">回首页</a></p>`);
 }
 
 export default {
