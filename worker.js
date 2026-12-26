@@ -788,7 +788,6 @@ const CUSTOMERS = {
 };
 // 已手动发出的后台码（只存哈希，绑定后写入已用标记作废）：哈希 -> 年数
 const SEED_CODES = {
-  "b7dd0fb11d5cd06acc02c2335f941fdf6145afcbe4b40feace2e6bde06685773": 1,
   "1a5fdf80f6a93a7747faf6f13d296272a504da751443d2a9d9068d02acc9a680": 1,
   "8a57d346bd23596ba9052f646a945594e19c471928794ae4cb962243ba2ace05": {years:1,plan:"ns"},
 };
