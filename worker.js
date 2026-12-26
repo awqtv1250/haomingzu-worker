@@ -907,7 +907,46 @@ function hostToName(customer,hostRaw){
   return host+"."+customer.domain;
 }
 function relHost(customer,name){return name===customer.domain?"@":name.slice(0,-(customer.domain.length+1));}
+// ---- /panel 前置验证（防抓包/机器人）：浏览器自动完成 JS 工作量证明后发 cookie；已登录客户免验；首页不加 ----
+async function gateKey(env){return sha256hex(((env&&(env.ADMIN_CODE_PASSWORD||env.CF_API_TOKEN))||"haomingzu-panel-gate")+":panel-gate");}
+async function gateCookieOk(request,env){
+  const m=(request.headers.get("cookie")||"").match(/(?:^|;\s*)pgate=([^;]+)/); if(!m)return false;
+  const [exp,sig]=decodeURIComponent(m[1]).split(".");
+  if(!exp||!sig||+exp<Date.now())return false;
+  return sig===(await sha256hex((await gateKey(env))+":"+exp)).slice(0,32);
+}
+async function gateChallenge(env){
+  const ts=String(Date.now());
+  const nonce=ts+"."+(await sha256hex((await gateKey(env))+":nonce:"+ts)).slice(0,32);
+  const html=`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>安全验证 - 好名租客户后台</title><style>body{font-family:system-ui,sans-serif;max-width:480px;margin:80px auto;padding:0 16px;line-height:1.7;color:#222;text-align:center}.spin{width:36px;height:36px;border:4px solid #dbeafe;border-top-color:#2563eb;border-radius:50%;margin:24px auto;animation:r 0.8s linear infinite}@keyframes r{to{transform:rotate(360deg)}}</style></head><body><h1>好名租客户后台</h1><div class="spin"></div><p id="msg">正在进行安全验证，请稍候…</p><noscript><p>请开启浏览器 JavaScript 后刷新，或联系 admin@haomingzu.com。</p></noscript><form id="f" method="post" action="/panel/verify"><input type="hidden" name="nonce" value="${nonce}"><input type="hidden" name="n" id="n"></form><script>
+(async function(){
+  var nonce=${JSON.stringify(nonce)};
+  function hex(buf){return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("")}
+  try{
+    for(var n=0;;n++){
+      var h=hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(nonce+":"+n)));
+      if(h.indexOf("000")===0){document.getElementById("n").value=n;document.getElementById("msg").textContent="验证通过，正在进入后台…";document.getElementById("f").submit();return;}
+    }
+  }catch(e){document.getElementById("msg").textContent="验证失败，请刷新重试或联系 admin@haomingzu.com。";}
+})();
+</script></body></html>`;
+  return new Response(html,{status:403,headers:{"content-type":"text/html; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff","x-robots-tag":"noindex, nofollow"}});
+}
+async function handlePanelVerify(request,env){
+  const f=await request.formData();
+  const nonce=String(f.get("nonce")||""), n=String(f.get("n")||"");
+  const [ts,sig]=nonce.split(".");
+  const fresh=ts&&Math.abs(Date.now()-+ts)<10*60*1000;
+  const sigOk=sig===(await sha256hex((await gateKey(env))+":nonce:"+ts)).slice(0,32);
+  const powOk=/^\d{1,10}$/.test(n)&&(await sha256hex(nonce+":"+n)).startsWith("000");
+  if(!fresh||!sigOk||!powOk) return gateChallenge(env);
+  const exp=String(Date.now()+12*3600*1000);
+  const cookie=exp+"."+(await sha256hex((await gateKey(env))+":"+exp)).slice(0,32);
+  return new Response(null,{status:303,headers:{location:"/panel","set-cookie":`pgate=${encodeURIComponent(cookie)}; Path=/panel; HttpOnly; Secure; SameSite=Lax; Max-Age=43200`}});
+}
 async function handlePanel(request,env,url){
+  if(url.pathname==="/panel/verify"&&request.method==="POST") return handlePanelVerify(request,env);
+  if(!(await gateCookieOk(request,env))&&!(await authCustomer(request,env))) return gateChallenge(env);
   if(url.pathname==="/panel/login"&&request.method==="POST"){
     const f=await request.formData();
     const domain=String(f.get("domain")||"").trim().toLowerCase();
