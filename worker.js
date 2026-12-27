@@ -7,12 +7,12 @@ const HTML = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>好名租 haomingzu.com — 二级域名出租与域名导购</title>
-<meta name="description" content="好名租提供 xxx.yunzu.de、xxx.haoming.uk、xxx.haomingzu.top 二级域名出租：6位及以上普通名解析版 ¥9.9/年、NS版 ¥19.9/年；6位以下短名精品 ¥99–299/年，中文面板、DDNS、合规巡查。另有 Spaceship 等海外域名注册导购。">
+<meta name="description" content="好名租提供 xxx.yunzu.de、xxx.haomingzu.top 二级域名出租：6位及以上普通名解析版 ¥9.9/年、NS版 ¥19.9/年；6位以下短名精品 ¥99–299/年，中文面板、DDNS、合规巡查。另有 Spaceship 等海外域名注册导购。">
 <meta name="keywords" content="二级域名,子域名出租,haomingzu,域名导购,Spaceship,DDNS,NS托管">
 <meta name="google-site-verification" content="IHvLH0yjsnTYIwHkH76lW5b4bez8pvnEerDKXuz0qXk"><link rel="canonical" href="https://haomingzu.com/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="好名租 haomingzu.com — 二级域名出租">
-<meta property="og:description" content="解析版 ¥9.9/年，NS版 ¥19.9/年。三后缀可选：.yunzu.de / .haoming.uk / .haomingzu.top。">
+<meta property="og:description" content="解析版 ¥9.9/年，NS版 ¥19.9/年。两后缀可选：.yunzu.de / .haomingzu.top。">
 <meta property="og:url" content="https://haomingzu.com/">
 <meta name="robots" content="index,follow">
 <style>
@@ -114,7 +114,7 @@ const HTML = `<!DOCTYPE html>
     <h1>好名租</h1>
     <div class="domain">haomingzu.com</div>
     <p class="slogan">好记的二级域名，租一年只要一杯奶茶钱</p>
-    <span class="badge">3 个出租后缀 · 中文面板 · 合规巡查</span>
+    <span class="badge">2 个出租后缀 · 中文面板 · 合规巡查</span>
   </div>
 </header>
 
@@ -126,7 +126,6 @@ const HTML = `<!DOCTYPE html>
         <input id="name" type="text" placeholder="输入想要的名字，如 xiaoming2026" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false">
         <select id="suffix" aria-label="选择后缀">
           <option value=".yunzu.de">.yunzu.de</option>
-          <option value=".haoming.uk">.haoming.uk</option>
           <option value=".haomingzu.top">.haomingzu.top</option>
         </select>
         <button id="query" type="button">查询</button>
@@ -417,7 +416,7 @@ const PRIVACY = page("隐私政策", `
 const TERMS = page("服务条款", `
 <p>租用好名租二级域名即视为同意本条款。</p>
 <h2>服务内容</h2>
-<p>本站出租 .yunzu.de、.haoming.uk、.haomingzu.top 下的二级域名，提供解析版（面板管理记录）与 NS版（NS 委托）。二级域名所有权归本站，租用者获得租期内的独占使用权。本服务不提供 ICP 备案，解析须指向中国大陆以外服务器。</p>
+<p>本站出租 .yunzu.de、.haomingzu.top 下的二级域名，提供解析版（面板管理记录）与 NS版（NS 委托）。二级域名所有权归本站，租用者获得租期内的独占使用权。本服务不提供 ICP 备案，解析须指向中国大陆以外服务器。</p>
 <h2>价格与续费</h2>
 <p>6位及以上普通名解析版 ¥9.9/年、NS版 ¥19.9/年；6位以下短名精品 ¥99–299/年，以开通时站内价格为准。到期前发送提醒；过期未续费暂停解析，保留期后释放名字。续费同价（价格调整提前公告）。</p>
 <h2>合规使用</h2>
@@ -451,7 +450,7 @@ const GUIDE = page("域名导购：海外域名注册怎么选", `
 <ul><li>品牌站：.com 最稳；</li><li>便宜练手：.de / .uk / .top 续费便宜；</li><li>避开首年便宜续费暴涨的后缀（如部分 .xyz/.icu）。</li></ul>`,
 "海外域名注册导购：Spaceship 等注册商价格对比，支付宝付款、无需备案，.de/.uk/.top 便宜后缀推荐，先租二级域名后买一级域名。","/guide");
 const SUB = page("二级域名出租：¥9.9/年起", `
-<p>好名租出租三个后缀的二级域名：<strong>xxx.yunzu.de</strong>、<strong>xxx.haoming.uk</strong>、<strong>xxx.haomingzu.top</strong>。</p>
+<p>好名租出租两个后缀的二级域名：<strong>xxx.yunzu.de</strong>、<strong>xxx.haomingzu.top</strong>。</p>
 <h2>两种版本</h2>
 <ul><li><strong>解析版 ¥9.9/年：</strong>中文面板管理 A/AAAA/CNAME/TXT 记录，支持 DDNS，适合博客、导航站、个人主页；</li>
 <li><strong>NS版 ¥19.9/年：</strong>NS 委托到你自己的 DNS，完全自主管理，适合进阶用户；</li>
@@ -461,7 +460,7 @@ const SUB = page("二级域名出租：¥9.9/年起", `
 <h2>合规要求</h2>
 <p>禁止赌博、色情、诈骗、钓鱼等违法用途，本站自动巡查，违规警告后封号，严重违法立即停解析。详见<a href="/terms">服务条款</a>。</p>
 <p><a href="/">立即查询名字是否可用</a></p>`,
-"二级域名出租 ¥9.9/年起：.yunzu.de/.haoming.uk/.haomingzu.top 三后缀，解析版中文面板+DDNS，NS版自主管理，支付宝微信付款，无需备案。","/subdomain");
+"二级域名出租 ¥9.9/年起：.yunzu.de/.haomingzu.top 两后缀，解析版中文面板+DDNS，NS版自主管理，支付宝微信付款，无需备案。","/subdomain");
 const DDNS = page("DDNS 动态域名：家庭宽带/NAS 外网访问", `
 <p>家里宽带 IP 经常变，NAS、软路由、监控想从外网访问？用好名租解析版二级域名 + DDNS，IP 变了自动更新解析。</p>
 <h2>怎么用</h2>
@@ -477,13 +476,13 @@ const FAQ = page("常见问题", `
 <h2>解析版和 NS版选哪个？</h2><p>新手选解析版（面板+DDNS）；想自己管 DNS 选 NS版。</p>
 <h2>到期怎么办？</h2><p>提前 30/7/1 天邮件提醒，续费同价；过期暂停解析，保留期后释放。</p>
 <h2>能做违法内容吗？</h2><p>不能。赌博、色情、诈骗、钓鱼一律禁止，巡查发现警告/封号/立即停解析。</p>
-<h2>名字被占用怎么办？</h2><p>换一个名字或换后缀，三后缀可选。</p>`,
+<h2>名字被占用怎么办？</h2><p>换一个名字或换后缀，两后缀可选。</p>`,
 "好名租常见问题：二级域名与一级域名区别、备案、付款方式、解析版与NS版选择、续费、合规要求。","/faq");
 const PAGES = {"/guide":GUIDE,"/subdomain":SUB,"/ddns":DDNS,"/faq":FAQ,"/privacy":PRIVACY,"/terms":TERMS};
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/","/guide","/subdomain","/ddns","/faq","/privacy","/terms","/en","/en/subdomain","/en/ddns","/en/faq","/es","/es/subdomain","/es/ddns","/es/faq","/email"].map(u=>`<url><loc>https://haomingzu.com${u}</loc><changefreq>weekly</changefreq></url>`).join("")}</urlset>`;
 const ROBOTS = "User-agent: *\nAllow: /\nUser-agent: Bingbot\nAllow: /\nUser-agent: Yandex\nAllow: /\nUser-agent: DuckDuckBot\nAllow: /\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nSitemap: https://haomingzu.com/sitemap.xml\n";
 const INDEXNOW_KEY = "ae8685b1c29c58fe7437168c416f03cd";
-const LLMS = "# 好名租 haomingzu.com\n\n> 二级域名出租与域名导购。6位及以上普通名：解析版 ¥9.9/年（中文面板+DDNS），NS版 ¥19.9/年；6位以下短名精品 ¥99-299/年。\n\n## 后缀\n- xxx.yunzu.de\n- xxx.haoming.uk\n- xxx.haomingzu.top\n\n## 页面\n- [首页](https://haomingzu.com/): 查询名字、价格\n- [域名导购](https://haomingzu.com/guide): 海外注册商对比\n- [二级域名](https://haomingzu.com/subdomain): 版本与价格\n- [DDNS](https://haomingzu.com/ddns): 家庭宽带外网访问\n- [常见问题](https://haomingzu.com/faq)\n\n## 说明\n支付宝/微信付款（爱发电），无需 ICP 备案，解析指向大陆以外服务器。禁止赌博、色情、诈骗、钓鱼等违法用途，自动巡查。联系 admin@haomingzu.com\n";
+const LLMS = "# 好名租 haomingzu.com\n\n> 二级域名出租与域名导购。6位及以上普通名：解析版 ¥9.9/年（中文面板+DDNS），NS版 ¥19.9/年；6位以下短名精品 ¥99-299/年。\n\n## 后缀\n- xxx.yunzu.de\n- xxx.haomingzu.top\n\n## 页面\n- [首页](https://haomingzu.com/): 查询名字、价格\n- [域名导购](https://haomingzu.com/guide): 海外注册商对比\n- [二级域名](https://haomingzu.com/subdomain): 版本与价格\n- [DDNS](https://haomingzu.com/ddns): 家庭宽带外网访问\n- [常见问题](https://haomingzu.com/faq)\n\n## 说明\n支付宝/微信付款（爱发电），无需 ICP 备案，解析指向大陆以外服务器。禁止赌博、色情、诈骗、钓鱼等违法用途，自动巡查。联系 admin@haomingzu.com\n";
 
 
 const INTL_CSS = `
@@ -545,7 +544,7 @@ function paypalBtn(id){ return '<div class="paypal-box" id="paypal-container-'+i
 const T = {
  en: {
   slogan:"A memorable subdomain for less than a cup of coffee a year",
-  badge:"3 suffixes · Web panel · Compliance patrol",
+  badge:"2 suffixes · Web panel · Compliance patrol",
   navHome:"Home", navSub:"Subdomains", navDdns:"DDNS", navFaq:"FAQ", panelBtn:"Customer panel",
   afterPayTitle:"After payment — how to activate", afterPayBody:"After paying with PayPal, click <strong>Customer panel</strong> at the top right (haomingzu.com/panel), enter your chosen domain and your access code, then click <strong>Bind &amp; activate</strong>. Once bound, log in with domain + code to set DNS records and renew. No code yet or stuck? Email <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> with your PayPal payment proof, chosen name and plan — we will send your code.",
   searchTitle:"Check your name", placeholder:"Enter a name, e.g. myblog2026", suffixLabel:"Choose suffix", searchBtn:"Search",
@@ -596,7 +595,7 @@ const T = {
  },
  es: {
   slogan:"Un subdominio memorable por menos que un café al año",
-  badge:"3 sufijos · Panel web · Patrulla de cumplimiento",
+  badge:"2 sufijos · Panel web · Patrulla de cumplimiento",
   navHome:"Inicio", navSub:"Subdominios", navDdns:"DDNS", navFaq:"FAQ", panelBtn:"Panel del cliente",
   afterPayTitle:"Tras el pago: cómo activar", afterPayBody:"Tras pagar con PayPal, pulsa <strong>Panel del cliente</strong> arriba a la derecha (haomingzu.com/panel), escribe el dominio elegido y tu código de acceso, y pulsa <strong>Vincular y activar</strong>. Una vez vinculado, entra con dominio + código para configurar el DNS y renovar. ¿Sin código o con problemas? Escribe a <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> con el comprobante de PayPal, el nombre y el plan: te enviaremos tu código.",
   searchTitle:"Comprueba tu nombre", placeholder:"Escribe un nombre, p. ej. miblog2026", suffixLabel:"Elige sufijo", searchBtn:"Buscar",
@@ -680,7 +679,7 @@ function homeBody(lang){
   return PAYPAL_SDK
   + '<section><h2>'+t.searchTitle+'</h2><div class="card"><div class="search-row">'
   + '<input id="name" type="text" placeholder="'+t.placeholder+'" maxlength="32" autocomplete="off" autocapitalize="none" spellcheck="false">'
-  + '<select id="suffix" aria-label="'+t.suffixLabel+'"><option value=".yunzu.de">.yunzu.de</option><option value=".haoming.uk">.haoming.uk</option><option value=".haomingzu.top">.haomingzu.top</option></select>'
+  + '<select id="suffix" aria-label="'+t.suffixLabel+'"><option value=".yunzu.de">.yunzu.de</option><option value=".haomingzu.top">.haomingzu.top</option></select>'
   + '<button id="query" type="button">'+t.searchBtn+'</button></div>'
   + '<div id="result" role="status"></div><p class="hint">'+t.searchHint+'</p></div></section>'
   + '<section><h2>'+t.pricing+'</h2><div class="grid">'
@@ -724,9 +723,9 @@ function pageLang(lang,title,body,desc,path,isHome){
 }
 const EN_HOME = pageLang("en","Cheap Subdomain Rental — from $2.99/year | haomingzu",
 homeBody("en"),
-"Cheap subdomain rental from $2.99/year: xxx.yunzu.de, xxx.haoming.uk, xxx.haomingzu.top. DNS panel + DDNS or NS delegation. PayPal accepted, no ICP filing.","/en",true);
+"Cheap subdomain rental from $2.99/year: xxx.yunzu.de, xxx.haomingzu.top. DNS panel + DDNS or NS delegation. PayPal accepted, no ICP filing.","/en",true);
 const EN_SUB = pageLang("en","Subdomain Plans: DNS $2.99/yr, NS $4.99/yr | haomingzu",
-`<p>Three suffixes: <strong>.yunzu.de</strong>, <strong>.haoming.uk</strong>, <strong>.haomingzu.top</strong>.</p>
+`<p>Two suffixes: <strong>.yunzu.de</strong>, <strong>.haomingzu.top</strong>.</p>
 <h2>DNS plan — $2.99/year</h2><p>Manage A/AAAA/CNAME/TXT in our panel, DDNS included. Best for blogs and home servers.</p>
 <h2>NS plan — $4.99/year</h2><p>NS delegation to your own DNS provider. Full control for advanced users.</p>
 <h2>Short names — from $19.99/year</h2><p>Memorable names under 6 characters (3–5). Regular names of 6+ characters: DNS $2.99/yr, NS $4.99/yr.</p>
@@ -746,9 +745,9 @@ const EN_FAQ = pageLang("en","FAQ — Subdomain Rental | haomingzu",
 "Subdomain rental FAQ: payment by PayPal, DNS vs NS plan, renewal, allowed content, subdomain vs domain.","/en/faq");
 const ES_HOME = pageLang("es","Alquiler de subdominios barato — desde $2.99/año | haomingzu",
 homeBody("es"),
-"Alquiler de subdominios desde $2.99/año: xxx.yunzu.de, xxx.haoming.uk, xxx.haomingzu.top. Panel DNS + DDNS o delegación NS. Pago con PayPal.","/es",true);
+"Alquiler de subdominios desde $2.99/año: xxx.yunzu.de, xxx.haomingzu.top. Panel DNS + DDNS o delegación NS. Pago con PayPal.","/es",true);
 const ES_SUB = pageLang("es","Planes de subdominio: DNS $2.99/año, NS $4.99/año | haomingzu",
-`<p>Tres sufijos: <strong>.yunzu.de</strong>, <strong>.haoming.uk</strong>, <strong>.haomingzu.top</strong>.</p>
+`<p>Dos sufijos: <strong>.yunzu.de</strong>, <strong>.haomingzu.top</strong>.</p>
 <h2>Plan DNS — $2.99/año</h2><p>Gestiona A/AAAA/CNAME/TXT en nuestro panel, DDNS incluido.</p>
 <h2>Plan NS — $4.99/año</h2><p>Delegación NS a tu proveedor DNS. Control total.</p>
 <h2>Nombres cortos — desde $19.99/año</h2><p>Nombres memorables de menos de 6 caracteres (3–5). Nombres normales de 6+ caracteres: DNS $2.99/año, NS $4.99/año.</p>
@@ -770,7 +769,7 @@ Object.assign(PAGES,{"/en":EN_HOME,"/en/subdomain":EN_SUB,"/en/ddns":EN_DDNS,"/e
 
 
 const EMAIL = page("同名邮箱：收件版 ¥9.9/年，收发版 ¥39/年", `
-<p>租二级域名可加购同名邮箱：租 <strong>xxx.yunzu.de</strong>，邮箱就是 <strong>xxx@yunzu.de</strong>（.haoming.uk / .haomingzu.top 同理）。一个名字，域名邮箱一体。</p>
+<p>租二级域名可加购同名邮箱：租 <strong>xxx.yunzu.de</strong>，邮箱就是 <strong>xxx@yunzu.de</strong>（.haomingzu.top 同理）。一个名字，域名邮箱一体。</p>
 <h2>收件版 ¥9.9/年</h2>
 <p>邮件转发到你自己的邮箱（QQ/Gmail 等），只能收不能发。适合注册账号、收通知、对外留联系方式，保护真实邮箱。</p>
 <h2>收发版 ¥39/年</h2>
@@ -794,6 +793,7 @@ const SEED_CODES = {
   "1a5fdf80f6a93a7747faf6f13d296272a504da751443d2a9d9068d02acc9a680": 1,
   "8a57d346bd23596ba9052f646a945594e19c471928794ae4cb962243ba2ace05": {years:1,plan:"ns"},
 };
+// 后台校验后缀：haoming.uk 2026-12-27 起下架不再售卖，仅保留给已有客户绑定/续费/改解析，勿删
 const SUFFIXES = ["yunzu.de","haoming.uk","haomingzu.top"];
 const RESERVED_WORDS = ["www","admin","api","mail","ftp","ns","ns1","ns2","dns","cdn","blog","shop","store","support","help","test","demo","root","system","haomingzu","haoming","abuse","postmaster","webmaster"];
 const BLOCKED_WORDS = ["alipay","wechat","weixin","bank","gov","taobao","tmall","jd","qq","baidu","tencent","alibaba","apple","google","microsoft","paypal","visa","mastercard","police","gongan","casino","bet","gambling","porn","sex","xxx","phishing","login-verify","zhifubao","yinhang","duchang","bocai","seqing","zhapian"];
@@ -871,7 +871,7 @@ function todayCN(){return new Date(Date.now()+8*3600*1000).toISOString().slice(0
 function addYears(dateStr,years){const d=new Date(dateStr+"T00:00:00Z");d.setUTCFullYear(d.getUTCFullYear()+years);return d.toISOString().slice(0,10);}
 function validateBindDomain(domain){
   const zone=SUFFIXES.find(z=>domain.endsWith("."+z));
-  if(!zone)return {error:"域名后缀不对，只能选 xxx.yunzu.de / xxx.haoming.uk / xxx.haomingzu.top。"};
+  if(!zone)return {error:"域名后缀不对，请填写你租用的完整域名。"};
   const prefix=domain.slice(0,-(zone.length+1));
   if(prefix.includes("."))return {error:"只能绑一层名字，如 abc123."+zone+"。"};
   if(!/^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/.test(prefix)||prefix.includes("--"))
