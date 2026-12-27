@@ -1068,6 +1068,20 @@ async function handleAdminCodes(request,env,url){
   if(url.pathname==="/admin-codes/logout"){
     return new Response(null,{status:303,headers:{location:"/admin-codes","set-cookie":"admin_codes=; Path=/admin-codes; HttpOnly; Secure; SameSite=Strict; Max-Age=0"}});
   }
+  if(url.pathname==="/admin-codes/set-root-dns"&&request.method==="POST"&&(await isAdmin(request,env))){
+    const out=[];
+    for(const name of ["haoming.uk","www.haoming.uk"]){
+      const {zid,records}=await cfListRecords(env,"haoming.uk",name,"A");
+      const h={authorization:"Bearer "+env.CF_API_TOKEN,"content-type":"application/json"};
+      const payload=JSON.stringify({type:"A",name,content:"43.160.192.182",ttl:300,proxied:false});
+      const res=records[0]
+        ? await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records/${records[0].id}`,{method:"PUT",headers:h,body:payload})
+        : await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records`,{method:"POST",headers:h,body:payload});
+      const j=await res.json();
+      out.push({name,success:!!j.success,content:j.result?.content,proxied:j.result?.proxied,errors:j.errors});
+    }
+    return new Response(JSON.stringify(out),{headers:{"content-type":"application/json","cache-control":"no-store"}});
+  }
   if(!(await isAdmin(request,env))){
     const status=url.pathname==="/admin-codes/generate"?401:200;
     return adminPage(`${status===401?'<p class="msg">请先登录。</p>':""}<form method="post" action="/admin-codes/login"><label>管理员密码<input type="password" name="password" required autocomplete="current-password"></label><button>登录</button></form>`,status);
