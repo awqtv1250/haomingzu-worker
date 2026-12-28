@@ -1015,7 +1015,7 @@ async function handlePanel(request,env,url){
         else if(records.some(r=>r.name===name&&r.type===type&&String(r.content).replace(/^"|"$/g,"")===content)) notice="这条记录已经存在，不用重复添加。";
         else{
           const h={authorization:"Bearer "+env.CF_API_TOKEN,"content-type":"application/json"};
-          const body={type,name,content,ttl:300,proxied:false}; if(type==="MX")body.priority=priority;
+          const body={type,name,content,ttl:(type==="A"||type==="CNAME")?1:300,proxied:(type==="A"||type==="CNAME")}; if(type==="MX")body.priority=priority;
           const res=await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records`,{method:"POST",headers:h,body:JSON.stringify(body)});
           const j=await res.json();
           notice=j.success?`已添加：${relHost(customer,name)} ${type} → ${content}${type==="MX"?"（优先级 "+priority+"）":""}，几分钟后生效。`:"保存失败："+((j.errors||[]).map(e=>e.message).join("；")||"请联系管理员 admin@haomingzu.com。");
