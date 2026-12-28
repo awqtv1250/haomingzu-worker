@@ -204,7 +204,7 @@ const HTML = `<!DOCTYPE html>
 
   <section class="compliance">
     <h2>合规使用说明</h2>
-    <p>好名租仅提供二级域名解析服务，不提供 ICP 备案服务，国内服务器可通过 Cloudflare 代理转发使用，无需备案。租用即视为同意以下规则：</p>
+    <p>好名租仅提供二级域名解析服务，不提供 ICP 备案服务，解析须指向中国大陆以外服务器。租用即视为同意以下规则：</p>
     <ul>
       <li><strong>禁止用途：</strong>赌博、色情、诈骗、钓鱼仿冒、侵犯知识产权、垃圾信息（Spam）及其他违反法律法规的用途。</li>
       <li><strong>检测机制：</strong>本站实行自动巡查 + 人工审核，包括保留/品牌词拦截、内容关键词巡查与威胁情报比对。</li>
@@ -227,7 +227,7 @@ const HTML = `<!DOCTYPE html>
     </details>
     <details>
       <summary>能用来备案吗？</summary>
-      <p>不能。二级域名无法单独 ICP 备案，国内服务器可走 Cloudflare 代理转发，无需备案；直连国内服务器仍需备案。</p>
+      <p>不能。二级域名无法单独 ICP 备案，二级域名无法单独备案，国内服务器会被拦截，请用海外服务器。</p>
     </details>
     <details>
       <summary>到期了会怎么样？</summary>
@@ -416,7 +416,7 @@ const PRIVACY = page("隐私政策", `
 const TERMS = page("服务条款", `
 <p>租用好名租二级域名即视为同意本条款。</p>
 <h2>服务内容</h2>
-<p>本站出租 .yunzu.de、.haomingzu.top 下的二级域名，提供解析版（面板管理记录）与 NS版（NS 委托）。二级域名所有权归本站，租用者获得租期内的独占使用权。本服务不提供 ICP 备案，国内服务器可通过 Cloudflare 代理转发使用。</p>
+<p>本站出租 .yunzu.de、.haomingzu.top 下的二级域名，提供解析版（面板管理记录）与 NS版（NS 委托）。二级域名所有权归本站，租用者获得租期内的独占使用权。本服务不提供 ICP 备案，解析须指向中国大陆以外服务器。</p>
 <h2>价格与续费</h2>
 <p>6位及以上普通名解析版 ¥9.9/年、NS版 ¥19.9/年；6位以下短名精品 ¥99–299/年，以开通时站内价格为准。到期前发送提醒；过期未续费暂停解析，保留期后释放名字。续费同价（价格调整提前公告）。</p>
 <h2>合规使用</h2>
@@ -471,7 +471,7 @@ const DDNS = page("DDNS 动态域名：家庭宽带/NAS 外网访问", `
 "DDNS 动态域名解析：二级域名 ¥9.9/年，家庭宽带/NAS/软路由外网访问，IP 变化自动更新，中文面板。","/ddns");
 const FAQ = page("常见问题", `
 <h2>二级域名和一级域名有什么区别？</h2><p>一级域名如 example.com 你完全拥有；二级域名如 xxx.yunzu.de 是租用本站域名下的名字，租期内独占使用，价格便宜得多。</p>
-<h2>需要备案吗？</h2><p>不需要。本站不提供 ICP 备案，国内服务器走 Cloudflare 代理转发即可，无需备案。</p>
+<h2>需要备案吗？</h2><p>不需要。本站不提供 ICP 备案，解析指向中国大陆以外服务器即可。</p>
 <h2>怎么付款？</h2><p>支付宝、微信（经爱发电）。付款后联系开通。</p>
 <h2>解析版和 NS版选哪个？</h2><p>新手选解析版（面板+DDNS）；想自己管 DNS 选 NS版。</p>
 <h2>到期怎么办？</h2><p>提前 30/7/1 天邮件提醒，续费同价；过期暂停解析，保留期后释放。</p>
@@ -482,7 +482,7 @@ const PAGES = {"/guide":GUIDE,"/subdomain":SUB,"/ddns":DDNS,"/faq":FAQ,"/privacy
 const SITEMAP = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/","/guide","/subdomain","/ddns","/faq","/privacy","/terms","/en","/en/subdomain","/en/ddns","/en/faq","/es","/es/subdomain","/es/ddns","/es/faq","/email"].map(u=>`<url><loc>https://haomingzu.com${u}</loc><changefreq>weekly</changefreq></url>`).join("")}</urlset>`;
 const ROBOTS = "User-agent: *\nAllow: /\nUser-agent: Bingbot\nAllow: /\nUser-agent: Yandex\nAllow: /\nUser-agent: DuckDuckBot\nAllow: /\nUser-agent: GPTBot\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nSitemap: https://haomingzu.com/sitemap.xml\n";
 const INDEXNOW_KEY = "ae8685b1c29c58fe7437168c416f03cd";
-const LLMS = "# 好名租 haomingzu.com\n\n> 二级域名出租与域名导购。6位及以上普通名：解析版 ¥9.9/年（中文面板+DDNS），NS版 ¥19.9/年；6位以下短名精品 ¥99-299/年。\n\n## 后缀\n- xxx.yunzu.de\n- xxx.haomingzu.top\n\n## 页面\n- [首页](https://haomingzu.com/): 查询名字、价格\n- [域名导购](https://haomingzu.com/guide): 海外注册商对比\n- [二级域名](https://haomingzu.com/subdomain): 版本与价格\n- [DDNS](https://haomingzu.com/ddns): 家庭宽带外网访问\n- [常见问题](https://haomingzu.com/faq)\n\n## 说明\n支付宝/微信付款（爱发电），无需 ICP 备案，国内服务器可走 Cloudflare 代理转发。禁止赌博、色情、诈骗、钓鱼等违法用途，自动巡查。联系 admin@haomingzu.com\n";
+const LLMS = "# 好名租 haomingzu.com\n\n> 二级域名出租与域名导购。6位及以上普通名：解析版 ¥9.9/年（中文面板+DDNS），NS版 ¥19.9/年；6位以下短名精品 ¥99-299/年。\n\n## 后缀\n- xxx.yunzu.de\n- xxx.haomingzu.top\n\n## 页面\n- [首页](https://haomingzu.com/): 查询名字、价格\n- [域名导购](https://haomingzu.com/guide): 海外注册商对比\n- [二级域名](https://haomingzu.com/subdomain): 版本与价格\n- [DDNS](https://haomingzu.com/ddns): 家庭宽带外网访问\n- [常见问题](https://haomingzu.com/faq)\n\n## 说明\n支付宝/微信付款（爱发电），无需 ICP 备案，解析指向大陆以外服务器。禁止赌博、色情、诈骗、钓鱼等违法用途，自动巡查。联系 admin@haomingzu.com\n";
 
 
 const INTL_CSS = `
