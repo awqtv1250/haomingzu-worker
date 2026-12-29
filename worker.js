@@ -1,5 +1,5 @@
 // 好名租 haomingzu.com — Cloudflare Worker (single file)
-// 二级域名出租 + 域名导购。查询为前端演示，正式开通筹备中。
+// 二级域名出租 + 域名导购。已正式开通，/api/check 实时查询可租状态。
 
 const HTML = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -172,7 +172,7 @@ const HTML = `<!DOCTYPE html>
         <a class="buy-btn" href="https://afdian.com/a/haomingzu" data-plan="短名 / 精品名 ¥99–299/年">购买短名</a>
       </div>
     </div>
-    <p class="hint">正式开通筹备中，价格为拟定价，开通时以站内公告为准。</p>
+    <p class="hint">已正式开通：查到可租名字后付款，凭爱发电订单号到客户后台取码绑定开通，先到先得。</p>
     <div class="card" style="margin-top:16px;border:2px solid #2563eb;background:#eff6ff">
       <h3 style="margin-top:0">付款后怎么开通？</h3>
       <p style="margin:0;line-height:1.9">付款后回到本站，点右上角 <a href="/panel"><strong>「客户后台」</strong></a> → 凭爱发电订单号<a href="/claim"><strong>自助取码</strong></a> → 按提示开通。不懂再联系 <a href="mailto:admin@haomingzu.com">admin@haomingzu.com</a>。</p>
@@ -191,13 +191,13 @@ const HTML = `<!DOCTYPE html>
         <h3>Spaceship</h3>
         <p>Namecheap 旗下新锐注册商，.com 首年常有优惠码，支持支付宝人民币付款，续费价格透明。适合第一次买一级域名的新手。</p>
         <a class="go" href="https://www.spaceship.com/" target="_blank" rel="noopener">去 Spaceship 看看</a>
-        <p class="hint">推广链接筹备中，当前为官网链接。</p>
+        <p class="hint">当前为官网链接。</p>
       </div>
       <div class="guide-card">
         <h3>先租后买</h3>
         <p>不确定要不要长期做站？先用 ¥9.9/年的二级域名跑起来，流量和内容稳定了，再升级自己的一级域名也不迟，解析切换几分钟搞定。</p>
         <a class="go" href="https://www.spaceship.com/" target="_blank" rel="noopener">了解一级域名</a>
-        <p class="hint">推广链接筹备中，当前为官网链接。</p>
+        <p class="hint">当前为官网链接。</p>
       </div>
     </div>
   </section>
@@ -234,8 +234,8 @@ const HTML = `<!DOCTYPE html>
       <p>到期前会发提醒。过期未续费将暂停解析，保留期内续费可恢复；长期未续费的名字会释放回池中重新出租。</p>
     </details>
     <details>
-      <summary>什么时候正式开通？</summary>
-      <p>正式开通筹备中，当前页面查询为演示。有意向可先邮件 admin@haomingzu.com 预留名字，开通时优先通知。</p>
+      <summary>怎么开通？</summary>
+      <p>已正式开通：上方查到可租名字后付款，凭爱发电订单号到右上角「客户后台」自助取码，绑定开通即可。不懂联系 admin@haomingzu.com。</p>
     </details>
   </section>
 </main>
@@ -294,7 +294,6 @@ const HTML = `<!DOCTYPE html>
     "gambling", "porn", "sex", "xxx", "phishing", "login-verify",
     "zhifubao", "yinhang", "duchang", "bocai", "seqing", "zhapian"
   ];
-  var TAKEN_DEMO = ["myblog", "xiaoming", "test123", "hello", "home", "nas"];
 
   var input = document.getElementById("name");
   var suffix = document.getElementById("suffix");
@@ -331,15 +330,19 @@ const HTML = `<!DOCTYPE html>
       show("bad", "「" + full + "」为系统保留名，不对外出租。");
       return;
     }
-    if (TAKEN_DEMO.indexOf(name) !== -1) {
-      show("warn", "「" + full + "」演示结果：已被占用，换个名字试试。（正式开通筹备中）");
-      return;
-    }
-    if (name.length <= 5) {
-      show("warn", "「" + full + "」演示结果：可以注册。这是 6 位以下短名/精品名，价格 ¥99–299/年。正式开通筹备中，可邮件 admin@haomingzu.com 预留。");
-      return;
-    }
-    show("ok", "「" + full + "」演示结果：可以注册。6 位及以上普通名：解析版 ¥9.9/年，NS版 ¥19.9/年。正式开通筹备中，可邮件 admin@haomingzu.com 预留。");
+    show("warn", "正在查询「" + full + "」…");
+    button.disabled = true;
+    fetch("/api/check?name=" + encodeURIComponent(name) + "&suffix=" + encodeURIComponent(suffix.value.replace(/^\./, "")))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j.status === "taken") show("warn", "「" + full + "」已被占用，换个名字试试。");
+        else if (j.status === "reserved") show("bad", "「" + full + "」为保留/品牌词，不可注册。如为正规用途，请邮件 admin@haomingzu.com 说明。");
+        else if (j.status === "premium") show("warn", "「" + full + "」可以注册！这是 6 位以下短名/精品名，¥99–299/年。点下方「购买短名」付款，付款后到客户后台绑定开通，先到先得。");
+        else if (j.status === "available") show("ok", "「" + full + "」可以注册！解析版 ¥9.9/年，NS版 ¥19.9/年。点下方购买付款，付款后到客户后台绑定开通。");
+        else show("bad", "查询失败，请稍后重试，或邮件 admin@haomingzu.com。");
+      })
+      .catch(function () { show("bad", "查询失败，请稍后重试，或邮件 admin@haomingzu.com。"); })
+      .finally(function () { button.disabled = false; });
   }
 
   button.addEventListener("click", query);
@@ -443,7 +446,7 @@ const GUIDE = page("域名导购：海外域名注册怎么选", `
 <ul><li>无需 ICP 备案即可解析到海外服务器；</li><li>国际后缀（.com/.de/.uk/.top 等）无需实名；</li><li>部分支持支付宝/RMB 付款。</li></ul>
 <h2>Spaceship</h2>
 <p>Namecheap 旗下品牌，ICANN 认证注册商，支持支付宝付款。.de 约 US$3.95/年、.uk 约 US$5.42/年、普通 .top 首年约 US$1.40/续费 US$3.85（价格以官网为准）。注意：热门词可能是 Premium 高价名，结账前逐个核对。</p>
-<p><a href="https://www.spaceship.com/" rel="nofollow sponsored">前往 Spaceship 注册域名</a>（推广链接筹备中）</p>
+<p><a href="https://www.spaceship.com/" rel="nofollow sponsored">前往 Spaceship 注册域名</a>（官网链接）</p>
 <h2>先租后买</h2>
 <p>还没想好名字？先在本站租 <a href="/subdomain">二级域名</a> ¥9.9/年起练手，项目跑通再买一级域名，成本最低。</p>
 <h2>选后缀建议</h2>
@@ -562,7 +565,7 @@ const T = {
   guideTitle:"Want your own domain?",
   guide1Title:"Spaceship",
   guide1Body:"A Namecheap-group registrar with frequent .com promos, transparent renewal prices and card / PayPal checkout. A friendly first registrar for your own domain.",
-  guide1Btn:"Visit Spaceship", guideHint:"Affiliate link in preparation — this is currently the official site link.",
+  guide1Btn:"Visit Spaceship", guideHint:"Official site link.",
   guide2Title:"Rent first, buy later",
   guide2Body:"Not sure your project will last? Start on a $2.99/year subdomain, and upgrade to your own domain once traffic and content are stable. Switching DNS takes minutes.",
   guide2Btn:"Learn about domains",
@@ -589,9 +592,10 @@ const T = {
         doubleHyphen:"Invalid format: no consecutive hyphens.",
         blocked:"\"{full}\" contains a reserved/brand word and cannot be registered. For legitimate use, email admin@haomingzu.com.",
         reserved:"\"{full}\" is a system-reserved name and is not for rent.",
-        taken:"\"{full}\" demo result: already taken — try another name.",
-        short:"\"{full}\" demo result: available. This is a short/premium name under 6 characters, from $19.99/year. Email admin@haomingzu.com to reserve it.",
-        ok:"\"{full}\" demo result: available. Regular name (6+ characters): DNS plan $2.99/year, NS plan $4.99/year. Email admin@haomingzu.com to reserve it, or pay with PayPal above."}
+        taken:"\"{full}\" is already taken — try another name.",
+        short:"\"{full}\" is available! Short/premium name under 6 characters, from $19.99/year. Pay with PayPal below, then bind & activate in the customer panel. First come, first served.",
+        ok:"\"{full}\" is available! DNS plan $2.99/year, NS plan $4.99/year. Pay with PayPal below, then bind & activate in the customer panel.",
+        checking:"Checking availability…", error:"Check failed — please retry, or email admin@haomingzu.com."}
  },
  es: {
   slogan:"Un subdominio memorable por menos que un café al año",
@@ -613,7 +617,7 @@ const T = {
   guideTitle:"¿Quieres tu propio dominio?",
   guide1Title:"Spaceship",
   guide1Body:"Registrador del grupo Namecheap con promociones frecuentes en .com, precios de renovación transparentes y pago con tarjeta o PayPal. Ideal para tu primer dominio propio.",
-  guide1Btn:"Visitar Spaceship", guideHint:"Enlace de afiliado en preparación: por ahora es el enlace oficial.",
+  guide1Btn:"Visitar Spaceship", guideHint:"Enlace oficial.",
   guide2Title:"Primero alquila, luego compra",
   guide2Body:"¿No sabes si tu proyecto durará? Empieza con un subdominio de $2.99/año y pasa a tu propio dominio cuando el tráfico y el contenido sean estables. Cambiar el DNS lleva minutos.",
   guide2Btn:"Saber más de dominios",
@@ -640,9 +644,10 @@ const T = {
         doubleHyphen:"Formato no válido: sin guiones consecutivos.",
         blocked:"\"{full}\" contiene una palabra reservada o de marca y no se puede registrar. Para uso legítimo, escribe a admin@haomingzu.com.",
         reserved:"\"{full}\" es un nombre reservado del sistema y no se alquila.",
-        taken:"\"{full}\" resultado demo: ya está ocupado, prueba otro nombre.",
-        short:"\"{full}\" resultado demo: disponible. Es un nombre corto/premium de menos de 6 caracteres, desde $19.99/año. Escribe a admin@haomingzu.com para reservarlo.",
-        ok:"\"{full}\" resultado demo: disponible. Nombre normal (6+ caracteres): plan DNS $2.99/año, plan NS $4.99/año. Escribe a admin@haomingzu.com para reservarlo o paga con PayPal arriba."}
+        taken:"\"{full}\" ya está ocupado, prueba otro nombre.",
+        short:"¡\"{full}\" está disponible! Nombre corto/premium de menos de 6 caracteres, desde $19.99/año. Paga con PayPal abajo y actívalo en el panel del cliente. Por orden de llegada.",
+        ok:"¡\"{full}\" está disponible! Plan DNS $2.99/año, plan NS $4.99/año. Paga con PayPal abajo y actívalo en el panel del cliente.",
+        checking:"Comprobando disponibilidad…", error:"La comprobación falló: inténtalo de nuevo o escribe a admin@haomingzu.com."}
  }
 };
 function searchScript(lang){
@@ -650,7 +655,6 @@ function searchScript(lang){
   + 'var M=' + JSON.stringify(T[lang].msgs) + ';'
   + 'var RESERVED=["www","admin","api","mail","ftp","ns","ns1","ns2","dns","cdn","blog","shop","store","support","help","test","demo","root","system","haomingzu","haoming","abuse","postmaster","webmaster"];'
   + 'var BLOCKED=["alipay","wechat","weixin","bank","gov","taobao","tmall","jd","qq","baidu","tencent","alibaba","apple","google","microsoft","paypal","visa","mastercard","police","gongan","casino","bet","gambling","porn","sex","xxx","phishing","login-verify","zhifubao","yinhang","duchang","bocai","seqing","zhapian"];'
-  + 'var TAKEN=["myblog","xiaoming","test123","hello","home","nas"];'
   + 'var input=document.getElementById("name"),suffix=document.getElementById("suffix"),result=document.getElementById("result"),button=document.getElementById("query");'
   + 'function show(k,t){result.className=k;result.textContent=t;}'
   + 'function fill(t,full){return t.split("{full}").join(full);}'
@@ -660,9 +664,17 @@ function searchScript(lang){
   + 'if(name.indexOf("--")!==-1){show("bad",M.doubleHyphen);return;}'
   + 'for(var i=0;i<BLOCKED.length;i++){if(name.indexOf(BLOCKED[i])!==-1){show("bad",fill(M.blocked,full));return;}}'
   + 'if(RESERVED.indexOf(name)!==-1){show("bad",fill(M.reserved,full));return;}'
-  + 'if(TAKEN.indexOf(name)!==-1){show("warn",fill(M.taken,full));return;}'
-  + 'if(name.length<=5){show("warn",fill(M.short,full));return;}'
-  + 'show("ok",fill(M.ok,full));}'
+  + 'show("warn",M.checking);button.disabled=true;'
+  + 'fetch("/api/check?name="+encodeURIComponent(name)+"&suffix="+encodeURIComponent(suffix.value.replace(/^\./,"")))'
+  + '.then(function(r){return r.json();})'
+  + '.then(function(j){'
+  + 'if(j.status==="taken")show("warn",fill(M.taken,full));'
+  + 'else if(j.status==="reserved")show("bad",fill(M.reserved,full));'
+  + 'else if(j.status==="premium")show("warn",fill(M.short,full));'
+  + 'else if(j.status==="available")show("ok",fill(M.ok,full));'
+  + 'else show("bad",M.error);})'
+  + '.catch(function(){show("bad",M.error);})'
+  + '.finally(function(){button.disabled=false;});}'
   + 'button.addEventListener("click",query);'
   + 'input.addEventListener("keydown",function(e){if(e.key==="Enter")query();});'
   + 'suffix.addEventListener("change",function(){if(input.value.trim())query();});'
@@ -795,7 +807,7 @@ const SEED_CODES = {
 };
 // 后台校验后缀：haoming.uk 2026-12-27 起下架不再售卖，仅保留给已有客户绑定/续费/改解析，勿删
 const SUFFIXES = ["yunzu.de","haoming.uk","haomingzu.top"];
-const RESERVED_WORDS = ["www","admin","api","mail","ftp","ns","ns1","ns2","dns","cdn","blog","shop","store","support","help","test","demo","root","system","haomingzu","haoming","abuse","postmaster","webmaster"];
+const RESERVED_WORDS = ["www","admin","api","mail","ftp","ns","ns1","ns2","dns","cdn","blog","shop","store","support","help","test","demo","root","system","haomingzu","haoming","abuse","postmaster","webmaster","yifa"];
 const BLOCKED_WORDS = ["alipay","wechat","weixin","bank","gov","taobao","tmall","jd","qq","baidu","tencent","alibaba","apple","google","microsoft","paypal","visa","mastercard","police","gongan","casino","bet","gambling","porn","sex","xxx","phishing","login-verify","zhifubao","yinhang","duchang","bocai","seqing","zhapian"];
 async function sha256hex(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -1241,9 +1253,32 @@ async function handleClaim(request,env,url){
   return panelPage(`<h2>付款取码</h2><div class="card"><strong>开通三步：</strong><ol style="margin:8px 0;padding-left:22px"><li>在爱发电付款，记下订单号；</li><li>回到本站，点右上角「客户后台」（或直接在本页）凭订单号自助取码；</li><li>拿到后台码后按提示开通域名。</li></ol><p style="margin:0">不懂再联系 <a href="mailto:admin@haomingzu.com">admin@haomingzu.com</a>。</p></div>${body}<form method="post" action="/claim"><label>爱发电订单号<input name="order_no" placeholder="如 2026122619382448100509420899" required></label><button>领取后台码</button></form><p><a href="/panel">← 回客户后台</a> · <a href="/">回首页</a></p>`);
 }
 
+// ---- 实时查询 /api/check?name=&suffix=（只查在售后缀；haoming.uk 已下架不查）----
+const OFFERED_SUFFIXES = ["yunzu.de","haomingzu.top"];
+async function handleCheck(url,env){
+  const name=String(url.searchParams.get("name")||"").trim().toLowerCase();
+  const suffix=String(url.searchParams.get("suffix")||"").trim().toLowerCase().replace(/^\./,"");
+  if(!OFFERED_SUFFIXES.includes(suffix))return jsonRes({status:"invalid",error:"suffix"},400);
+  const domain=name+"."+suffix;
+  if(!/^[a-z0-9][a-z0-9-]{1,30}[a-z0-9]$/.test(name)||name.includes("--"))
+    return jsonRes({status:"invalid",name,suffix,domain},400);
+  if(RESERVED_WORDS.includes(name)||BLOCKED_WORDS.some(w=>name.includes(w)))
+    return jsonRes({status:"reserved",name,suffix,domain});
+  if(CUSTOMERS[domain])return jsonRes({status:"taken",name,suffix,domain});
+  if(!env||!env.CF_API_TOKEN)return jsonRes({status:"error",name,suffix,domain},503);
+  try{
+    if(await lookupBoundCustomer(env,domain))return jsonRes({status:"taken",name,suffix,domain});
+    const existing=await cfRecords(env,{domain,zone:suffix});
+    if(existing.records.length)return jsonRes({status:"taken",name,suffix,domain});
+  }catch(e){return jsonRes({status:"error",name,suffix,domain},503);}
+  const premium=name.length<6;
+  return jsonRes({status:premium?"premium":"available",premium,name,suffix,domain});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/check") return handleCheck(url, env);
     if (url.pathname === "/webhook/afdian") return handleAfdianWebhook(request, env);
     if (url.pathname === "/claim") return handleClaim(request, env, url);
     if (url.pathname === "/admin-codes" || url.pathname.startsWith("/admin-codes/")) return handleAdminCodes(request, env, url);
