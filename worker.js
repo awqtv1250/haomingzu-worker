@@ -1127,6 +1127,27 @@ async function handleAdminCodes(request,env,url){
       genNote=bound?`已解绑 ${domain}，域名和码已释放。`:`${domain} 没有绑定记录。`;
     }catch(e){genNote="解绑失败，请稍后再试。";}
   }
+  if(url.pathname==="/admin-codes/set-a"&&request.method==="POST"){
+    const f=await request.formData();
+    const name=String(f.get("name")||"").trim().toLowerCase().replace(/\.+$/,"");
+    const content=String(f.get("content")||"").trim();
+    const proxied=String(f.get("proxied")||"")==="on";
+    const zone=[...SUFFIXES,"haomingzu.com"].find(z=>name.endsWith("."+z));
+    try{
+      if(!zone||!/^[a-z0-9][a-z0-9_-]*(\.[a-z0-9][a-z0-9_-]*)+$/.test(name)||!/^(\d{1,3}\.){3}\d{1,3}$/.test(content)||!content.split(".").every(x=>+x<=255)) genNote="A记录格式不对。";
+      else{
+        const {zid,records}=await cfListRecords(env,zone,name,"A");
+        const h={authorization:"Bearer "+env.CF_API_TOKEN,"content-type":"application/json"};
+        const payload=JSON.stringify({type:"A",name,content,ttl:proxied?1:300,proxied});
+        const res=records[0]
+          ? await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records/${records[0].id}`,{method:"PUT",headers:h,body:payload})
+          : await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records`,{method:"POST",headers:h,body:payload});
+        const j=await res.json();
+        if(j.success){for(const r of records.slice(1))await cfDeleteRecord(env,zone,r.id);}
+        genNote=j.success?`已设置A：${name} → ${content}（${proxied?"橙云代理":"灰云不代理"}，TTL ${j.result?.ttl}）`:"设置失败："+((j.errors||[]).map(e=>e.message).join("；")||"请重试");
+      }
+    }catch(e){genNote="设置A记录失败，请稍后再试。";}
+  }
   if(url.pathname==="/admin-codes/dns"&&request.method==="POST"){
     const f=await request.formData();
     const name=String(f.get("name")||"").trim().toLowerCase().replace(/\.+$/,"");
@@ -1147,7 +1168,7 @@ async function handleAdminCodes(request,env,url){
     }catch(e){genNote="添加TXT失败，请稍后再试。";}
   }
   const list=(genNote?`<p class="msg">${esc(genNote)}</p>`:"")+(codes.length?`<div class="card"><h2>已生成 ${codes.length} 个后台码</h2><textarea id="codes" rows="${Math.min(codes.length,20)}" readonly>${codes.join("\n")}</textarea><br><button type="button" onclick="var t=document.getElementById('codes');t.select();if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){document.getElementById('copied').textContent='已复制';});}else{document.execCommand('copy');document.getElementById('copied').textContent='已复制';}">复制全部</button><span id="copied"></span><ul>${codes.map(c=>`<li><code>${c}</code></li>`).join("")}</ul></div>`:"");
-  return adminPage(`${list}<div class="card"><h2>生成后台码</h2><form method="post" action="/admin-codes/generate"><label>码类型<select name="kind" style="width:100%;padding:10px;margin:6px 0 14px"><option value="normal">解析版码 ¥9.9/年</option><option value="ns">NS版码 ¥19.9/年</option><option value="premium">短名精品码</option></select></label><button name="count" value="1">生成 1 个</button><button class="ghost" name="count" value="20">批量生成 20 个</button></form><p>12 位大写字母+数字。生成后发给客户，客户在客户后台填域名+后台码点「绑定开通」自助开通，码只能用一次。</p></div><div class="card"><h2>解绑域名</h2><form method="post" action="/admin-codes/unbind"><label>域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><button class="ghost">解绑释放</button></form></div><div class="card"><h2>加TXT验证记录</h2><form method="post" action="/admin-codes/dns"><label>完整主机名<input name="name" placeholder="如 _dnspodcheck.yunzu.de" required></label><label>TXT值<input name="content" required></label><button>添加TXT</button></form></div><p><a href="/admin-codes/logout">退出登录</a></p>`);
+  return adminPage(`${list}<div class="card"><h2>生成后台码</h2><form method="post" action="/admin-codes/generate"><label>码类型<select name="kind" style="width:100%;padding:10px;margin:6px 0 14px"><option value="normal">解析版码 ¥9.9/年</option><option value="ns">NS版码 ¥19.9/年</option><option value="premium">短名精品码</option></select></label><button name="count" value="1">生成 1 个</button><button class="ghost" name="count" value="20">批量生成 20 个</button></form><p>12 位大写字母+数字。生成后发给客户，客户在客户后台填域名+后台码点「绑定开通」自助开通，码只能用一次。</p></div><div class="card"><h2>解绑域名</h2><form method="post" action="/admin-codes/unbind"><label>域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><button class="ghost">解绑释放</button></form></div><div class="card"><h2>设置A记录</h2><form method="post" action="/admin-codes/set-a"><label>完整主机名<input name="name" placeholder="如 abc123.yunzu.de" required></label><label>IPv4地址<input name="content" placeholder="如 1.2.3.4" required></label><label style="display:block;margin:6px 0 14px"><input type="checkbox" name="proxied" style="width:auto"> 橙云代理（不勾=灰云直连）</label><button>设置A记录</button></form></div><div class="card"><h2>加TXT验证记录</h2><form method="post" action="/admin-codes/dns"><label>完整主机名<input name="name" placeholder="如 _dnspodcheck.yunzu.de" required></label><label>TXT值<input name="content" required></label><button>添加TXT</button></form></div><p><a href="/admin-codes/logout">退出登录</a></p>`);
 }
 
 // ---- 爱发电自动发码 /webhook/afdian + /claim ----
