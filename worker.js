@@ -206,12 +206,12 @@ const HTML = `<!DOCTYPE html>
     <h2>合规使用说明</h2>
     <p>好名租仅提供二级域名解析服务，不提供 ICP 备案服务，解析须指向中国大陆以外服务器。租用即视为同意以下规则：</p>
     <ul>
-      <li><strong>禁止用途：</strong>赌博、色情、诈骗、钓鱼仿冒、侵犯知识产权、垃圾信息（Spam）及其他违反法律法规的用途。</li>
+      <li><strong>禁止用途：</strong>赌博及变相博彩（含云购、一元购/一元夺宝、拆卡、抽卡、盲盒抽奖、竞猜、棋牌捕鱼等以小博大玩法）、色情、诈骗、钓鱼仿冒、侵犯知识产权、垃圾信息（Spam）及其他违反法律法规的用途；违者先警告限期整改，逾期停解析、封号且不退款，严重违法立即停解析。</li>
       <li><strong>禁止中转/转卖API额度：</strong>禁止中转、转卖第三方 API 额度/Token 及绕过第三方平台规则的服务（如打折Token、API中转批发）；违者先警告限期整改，逾期停解析、封号且不退款。</li>
       <li><strong>禁止私开邮箱：</strong>所有版本（含 NS 版）禁止在所租域名及其子域自行设置 MX 记录或私开邮箱；邮箱只能开通本站同名邮箱加购。巡查发现先警告并限期删除，逾期未删或再犯，停解析、封号且不退款。</li>
       <li><strong>检测机制：</strong>本站实行自动巡查 + 人工审核，包括保留/品牌词拦截、内容关键词巡查与威胁情报比对。</li>
       <li><strong>违规处理：</strong>疑似违规先警告并限期整改；逾期未改或重复违规，封号、删除解析且不退款。</li>
-      <li><strong>严重违法：</strong>钓鱼诈骗、赌博等严重违法用途，一经确认立即停解析，再行通知，并保留证据配合有关部门。</li>
+      <li><strong>严重违法：</strong>钓鱼诈骗、赌博及变相博彩等严重违法用途，一经确认立即停解析，再行通知，并保留证据配合有关部门。</li>
       <li><strong>责任归属：</strong>域名下内容的法律责任由租用者自行承担。</li>
     </ul>
     <p>发现违规站点或误判申诉，请联系投诉邮箱：<a href="mailto:admin@haomingzu.com">admin@haomingzu.com</a>，我们将在 24 小时内处理。</p>
@@ -426,12 +426,12 @@ const TERMS = page("服务条款", `
 <p>6位及以上普通名解析版 ¥9.9/年、NS版 ¥19.9/年；6位以下短名精品 ¥99–299/年，以开通时站内价格为准。到期前发送提醒；过期未续费暂停解析，保留期后释放名字。续费同价（价格调整提前公告）。</p>
 <h2>合规使用</h2>
 <ul>
-<li>禁止赌博、色情、诈骗、钓鱼仿冒、侵犯知识产权、垃圾信息及其他违法用途；</li>
+<li>禁止赌博及变相博彩（含云购、一元购/一元夺宝、拆卡、抽卡、盲盒抽奖、竞猜、棋牌捕鱼等以小博大玩法）、色情、诈骗、钓鱼仿冒、侵犯知识产权、垃圾信息及其他违法用途；违者先警告限期整改，逾期停解析、封号、不退款，严重违法立即停解析；</li>
 <li>禁止中转、转卖第三方 API 额度/Token 及绕过第三方平台规则的服务（如打折Token、API中转批发）；违者先警告限期整改，逾期停解析、封号、不退款；</li>
 <li>禁止私开邮箱：所有版本（含 NS 版）不得在所租域名及其子域自行设置 MX 记录或私开邮箱，邮箱只能开通本站同名邮箱加购；巡查发现先警告限期删除，逾期未删或再犯停解析、封号、不退款；</li>
 <li>本站实行自动巡查 + 人工审核（保留/品牌词拦截、内容巡查、威胁情报比对）；</li>
 <li>疑似违规先警告限期整改；逾期或重复违规封号、删除解析、不退款；</li>
-<li>钓鱼诈骗、赌博等严重违法一经确认立即停解析并保留证据配合有关部门；</li>
+<li>钓鱼诈骗、赌博及变相博彩等严重违法一经确认立即停解析并保留证据配合有关部门；</li>
 <li>域名下内容的法律责任由租用者承担。</li>
 </ul>
 <h2>同名邮箱</h2><p>租户可加购与二级域名同名的邮箱（收件版 ¥9.9/年、收发版 ¥39/年）。禁止垃圾邮件、诈骗、钓鱼；域名违规邮箱一起封停，邮箱违规域名同理，不退款。所有客户（含 NS 版）禁止自行在所租域名及其子域设置 MX 记录私开邮箱，违者按合规使用条款警告、限期删除，逾期或再犯停解析封号。</p><h2>退款</h2>
@@ -482,7 +482,7 @@ const FAQ = page("常见问题", `
 <h2>怎么付款？</h2><p>支付宝、微信（经爱发电）。付款后联系开通。</p>
 <h2>解析版和 NS版选哪个？</h2><p>新手选解析版（面板+DDNS）；想自己管 DNS 选 NS版。</p>
 <h2>到期怎么办？</h2><p>提前 30/7/1 天邮件提醒，续费同价；过期暂停解析，保留期后释放。</p>
-<h2>能做违法内容吗？</h2><p>不能。赌博、色情、诈骗、钓鱼一律禁止；中转、转卖第三方 API 额度/Token（如打折Token、API中转批发）及绕过第三方平台规则的服务同样禁止。巡查发现先警告限期整改，逾期停解析、封号、不退款，严重违法立即停解析。</p>
+<h2>能做违法内容吗？</h2><p>不能。赌博及变相博彩（含云购、一元购/一元夺宝、拆卡、抽卡、盲盒抽奖、竞猜、棋牌捕鱼等以小博大玩法）、色情、诈骗、钓鱼一律禁止；中转、转卖第三方 API 额度/Token（如打折Token、API中转批发）及绕过第三方平台规则的服务同样禁止。巡查发现先警告限期整改，逾期停解析、封号、不退款，严重违法立即停解析。</p>
 <h2>能自己在域名下开邮箱吗？</h2><p>不能。所有版本（含 NS 版）禁止自行设置 MX 记录私开邮箱，巡查发现警告限期删除，逾期或再犯停解析封号。需要邮箱请开通同名邮箱加购。</p>
 <h2>名字被占用怎么办？</h2><p>换一个名字或换后缀，两后缀可选。</p>`,
 "好名租常见问题：二级域名与一级域名区别、备案、付款方式、解析版与NS版选择、续费、合规要求。","/faq");
@@ -576,12 +576,12 @@ const T = {
   guide2Btn:"Learn about domains",
   rulesTitle:"Legal use only",
   rulesIntro:"haomingzu rents subdomains only; no ICP filing is provided, and your server must be outside mainland China. Renting means you agree to:",
-  rules:["<strong>Prohibited:</strong> gambling, porn, fraud, phishing, IP infringement, spam and any other illegal use.",
+  rules:["<strong>Prohibited:</strong> gambling and gambling variants (including cloud-buy / one-yuan prize draws, card-pack breaks, gacha/card draws, blind-box raffles, betting contests, and poker/fishing-style games of chance), porn, fraud, phishing, IP infringement, spam and any other illegal use; violations get a warning and a deadline to fix, overdue means suspension, account ban and no refund, and serious illegal use is suspended immediately.",
          "<strong>No API/token relay or resale:</strong> relaying or reselling third-party API credits/tokens (e.g. discounted-token or API-relay wholesale services) and any service that circumvents third-party platform rules are prohibited; violations get a warning and a deadline to fix, overdue means suspension, account ban and no refund.",
          "<strong>No private mailboxes:</strong> on every plan (including NS), you may not set MX records or run your own mailboxes on the rented name or its subdomains; email is only via our matching-mailbox add-on. Patrol findings get a warning and a deadline to remove them; overdue or repeat violations mean suspension, account ban and no refund.",
          "<strong>Detection:</strong> automated patrol plus manual review — reserved/brand-word blocking, content checks and threat-intel matching.",
          "<strong>Enforcement:</strong> suspected violations get a warning and a deadline to fix; repeat or unfixed violations mean account ban, DNS removal and no refund.",
-         "<strong>Serious abuse:</strong> confirmed phishing, fraud or gambling is suspended immediately, evidence preserved for the authorities.",
+         "<strong>Serious abuse:</strong> confirmed phishing, fraud, gambling or gambling variants are suspended immediately, evidence preserved for the authorities.",
          "<strong>Liability:</strong> you are legally responsible for the content under your subdomain."],
   rulesContact:"Report abuse or appeal a false positive: <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> — handled within 24 hours.",
   faqTitle:"FAQ",
@@ -630,12 +630,12 @@ const T = {
   guide2Btn:"Saber más de dominios",
   rulesTitle:"Solo uso legal",
   rulesIntro:"haomingzu solo alquila subdominios; no ofrece registro ICP y tu servidor debe estar fuera de China continental. Al alquilar aceptas:",
-  rules:["<strong>Prohibido:</strong> juego, pornografía, fraude, phishing, infracción de propiedad intelectual, spam y cualquier otro uso ilegal.",
+  rules:["<strong>Prohibido:</strong> juego y variantes de apuestas (incluidas compras en la nube / sorteos de un yuan, apertura de sobres de cartas, gacha/sorteos de cartas, rifas de cajas ciegas, concursos de apuestas y juegos de póker/pesca de azar), pornografía, fraude, phishing, infracción de propiedad intelectual, spam y cualquier otro uso ilegal; aviso con plazo para corregirlo y, si vence, suspensión, cierre de cuenta y sin reembolso; el uso ilegal grave se suspende de inmediato.",
          "<strong>Sin reventa ni intermediación de API/tokens:</strong> está prohibido intermediar o revender créditos/tokens de API de terceros (p. ej. tokens con descuento o venta mayorista de intermediación de API) y cualquier servicio que eluda las normas de plataformas de terceros; aviso con plazo para corregirlo y, si vence, suspensión, cierre de cuenta y sin reembolso.",
          "<strong>Sin buzones privados:</strong> en todos los planes (incluido NS) no puedes crear registros MX ni buzones propios en el nombre alquilado o sus subdominios; el correo solo se ofrece con nuestro complemento de buzón coincidente. Si la patrulla lo detecta, aviso con plazo para eliminarlo; si no se elimina o se repite, suspensión, cierre de cuenta y sin reembolso.",
          "<strong>Detección:</strong> patrulla automática más revisión manual: bloqueo de palabras reservadas/de marca, revisión de contenido e inteligencia de amenazas.",
          "<strong>Sanciones:</strong> ante una sospecha, aviso con plazo para corregir; si se repite o no se corrige, cierre de cuenta, retirada del DNS y sin reembolso.",
-         "<strong>Abuso grave:</strong> phishing, fraude o juego confirmados se suspenden de inmediato y se conserva la evidencia para las autoridades.",
+         "<strong>Abuso grave:</strong> phishing, fraude, juego o variantes de apuestas confirmados se suspenden de inmediato y se conserva la evidencia para las autoridades.",
          "<strong>Responsabilidad:</strong> eres legalmente responsable del contenido bajo tu subdominio."],
   rulesContact:"Denuncia abusos o apela un falso positivo: <a href=\"mailto:admin@haomingzu.com\">admin@haomingzu.com</a> — respuesta en 24 horas.",
   faqTitle:"Preguntas frecuentes",
@@ -1100,7 +1100,7 @@ async function handlePanel(request,env,url){
     <div class="card"><h2>当前解析</h2>${recordsHtml}
     <form method="post" action="/panel/record"><label>主机记录（@ = 域名本身，也可填 www、_acme-challenge 等）<input name="host" placeholder="@ / www / _acme-challenge" value="@"></label><label>记录类型<select name="type"><option>A</option><option>CNAME</option><option>TXT</option>${customer.planType==="ns"?'<option>NS</option>':''}</select></label><label>记录值（A填IP，CNAME${customer.planType==="ns"?"/NS":""}填域名，TXT填文本）<input name="content" required></label><label style="display:block;margin:6px 0 14px"><input type="checkbox" name="proxied" checked style="width:auto"> 橙云代理（A/CNAME默认开；服务器要求直连/灰云时取消勾选）</label><button>添加记录</button></form><p style="font-size:14px;color:#555">可添加多条记录。证书验证填主机记录 _acme-challenge、类型 TXT；网站填 @ 或 www。改解析目标时先删除旧记录再添加新的。${customer.planType==="ns"?"注意：填了 NS 委派后，解析改到你的服务商那边，本页其他记录不再生效，TXT验证请在委派前或到服务商处添加。禁止私设 MX 邮箱（含 NS 委派后在自己 DNS 里设置），邮箱请开通下方同名邮箱；巡查发现警告限期删除，逾期或再犯停解析封号。":"邮箱请开通下方同名邮箱，禁止自设 MX 记录私开邮箱。"}</p></div>
     <div class="card"><h2>同名邮箱 ${esc(prefix)}@${esc(customer.zone)}</h2><p>您还没有开通同名邮箱。收件版 ¥9.9/年（转发收信），收发版 ¥39/年（能收能发）。域名违规邮箱一起封停。</p><p><a href="/email">了解同名邮箱</a>，加购请联系 admin@haomingzu.com。</p></div>
-    <p>合规使用：禁止诈骗、钓鱼、赌博、色情等违法用途；禁止中转、转卖第三方 API 额度/Token 及绕过第三方平台规则的服务（如打折Token、API中转批发）；禁止私设 MX 私开邮箱（含 NS 版），邮箱只能开通同名邮箱加购。违规先警告限期整改，逾期停解析、封号、不退款；严重违规立即停用。</p>`);
+    <p>合规使用：禁止诈骗、钓鱼、赌博及变相博彩（含云购、一元购/一元夺宝、拆卡、抽卡、盲盒抽奖、竞猜、棋牌捕鱼等以小博大玩法）、色情等违法用途；禁止中转、转卖第三方 API 额度/Token 及绕过第三方平台规则的服务（如打折Token、API中转批发）；禁止私设 MX 私开邮箱（含 NS 版），邮箱只能开通同名邮箱加购。违规先警告限期整改，逾期停解析、封号、不退款；严重违规立即停用。</p>`);
 }
 
 // ---- 管理员发码 /admin-codes ----
