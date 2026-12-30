@@ -1018,7 +1018,8 @@ async function handlePanel(request,env,url){
     const valid=(type==="A"&&/^(\d{1,3}\.){3}\d{1,3}$/.test(content)&&content.split(".").every(x=>+x<=255))||((type==="CNAME"||type==="NS"||type==="MX")&&hostOk)||(type==="TXT"&&content.length>0&&content.length<=500);
     if(!name) notice="主机记录格式不对，填 @、www、_acme-challenge 这类名字。";
     else if(!["A","CNAME","TXT","NS","MX"].includes(type)||!valid) notice="解析目标格式不正确，请检查后重试。";
-    else if(type==="NS"&&customer.planType!=="ns") notice="NS 记录是 NS版功能，解析版请用 A/CNAME/TXT/MX。升级联系 admin@haomingzu.com。";
+    else if(type==="NS"&&customer.planType!=="ns") notice="NS 记录是 NS版功能，解析版请用 A/CNAME/TXT。升级联系 admin@haomingzu.com。";
+    else if(type==="MX"&&customer.planType!=="ns") notice=`解析版不支持自设 MX 邮箱记录。邮箱请开通同名邮箱 ${customer.domain.split(".")[0]}@${customer.zone}：收件版 ¥9.9/年、收发版 ¥39/年，加购联系 admin@haomingzu.com。`;
     else if(!env||!env.CF_API_TOKEN) notice=`解析开通待管理员处理：请把目标 ${relHost(customer,name)} ${type} → ${content} 发给 admin@haomingzu.com，我们尽快为您设置。`;
     else{
       try{
@@ -1052,7 +1053,7 @@ async function handlePanel(request,env,url){
     <p><a href="https://afdian.com/a/haomingzu" target="_blank" rel="noopener" style="display:inline-block;background:#2563eb;color:#fff;padding:10px 22px;border-radius:8px;text-decoration:none">续费一年 ¥9.9</a></p>
     <p>客户自行续费：点击上方按钮在爱发电付款（解析版 ¥9.9/年），付款后到期自动顺延一年。请付款后联系 admin@haomingzu.com 确认域名，以免续错。</p></div>
     <div class="card"><h2>当前解析</h2>${recordsHtml}
-    <form method="post" action="/panel/record"><label>主机记录（@ = 域名本身，也可填 www、_acme-challenge 等）<input name="host" placeholder="@ / www / _acme-challenge" value="@"></label><label>记录类型<select name="type"><option>A</option><option>CNAME</option><option>TXT</option><option>MX</option>${customer.planType==="ns"?'<option>NS</option>':''}</select></label><label>记录值（A填IP，CNAME/NS/MX填域名，TXT填文本）<input name="content" required></label><label>MX优先级（仅MX需要）<input name="priority" type="number" min="0" max="65535" value="10"></label><label style="display:block;margin:6px 0 14px"><input type="checkbox" name="proxied" checked style="width:auto"> 橙云代理（A/CNAME默认开；服务器要求直连/灰云时取消勾选）</label><button>添加记录</button></form><p style="font-size:14px;color:#555">可添加多条记录。证书验证填主机记录 _acme-challenge、类型 TXT；网站填 @ 或 www。改解析目标时先删除旧记录再添加新的。${customer.planType==="ns"?"注意：填了 NS 委派后，解析改到你的服务商那边，本页其他记录不再生效，TXT验证请在委派前或到服务商处添加。":""}</p></div>
+    <form method="post" action="/panel/record"><label>主机记录（@ = 域名本身，也可填 www、_acme-challenge 等）<input name="host" placeholder="@ / www / _acme-challenge" value="@"></label><label>记录类型<select name="type"><option>A</option><option>CNAME</option><option>TXT</option>${customer.planType==="ns"?'<option>MX</option><option>NS</option>':''}</select></label><label>记录值（A填IP，CNAME${customer.planType==="ns"?"/NS/MX":""}填域名，TXT填文本）<input name="content" required></label>${customer.planType==="ns"?'<label>MX优先级（仅MX需要）<input name="priority" type="number" min="0" max="65535" value="10"></label>':''}<label style="display:block;margin:6px 0 14px"><input type="checkbox" name="proxied" checked style="width:auto"> 橙云代理（A/CNAME默认开；服务器要求直连/灰云时取消勾选）</label><button>添加记录</button></form><p style="font-size:14px;color:#555">可添加多条记录。证书验证填主机记录 _acme-challenge、类型 TXT；网站填 @ 或 www。改解析目标时先删除旧记录再添加新的。${customer.planType==="ns"?"注意：填了 NS 委派后，解析改到你的服务商那边，本页其他记录不再生效，TXT验证请在委派前或到服务商处添加。":"邮箱请开通下方同名邮箱，解析版不支持自设 MX 记录。"}</p></div>
     <div class="card"><h2>同名邮箱 ${esc(prefix)}@${esc(customer.zone)}</h2><p>您还没有开通同名邮箱。收件版 ¥9.9/年（转发收信），收发版 ¥39/年（能收能发）。域名违规邮箱一起封停。</p><p><a href="/email">了解同名邮箱</a>，加购请联系 admin@haomingzu.com。</p></div>
     <p>合规使用：禁止诈骗、钓鱼、赌博、色情等违法用途，违规警告后封停，严重违规立即停用。</p>`);
 }
