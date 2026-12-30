@@ -853,6 +853,27 @@ async function cfDeleteRecord(env,zone,id){
 }
 async function codeMarkerName(codeHash){return "_code-"+codeHash.slice(0,32)+".haomingzu.com";}
 async function boundMarkerName(domain){return "_bound-"+(await sha256hex("bound:"+domain)).slice(0,32)+".haomingzu.com";}
+async function contactMarkerName(domain){return "_contact-"+(await sha256hex("contact:"+domain)).slice(0,32)+".haomingzu.com";}
+async function warnMarkerName(domain){return "_warn-"+(await sha256hex("warn:"+domain)).slice(0,32)+".haomingzu.com";}
+// 预置警告（管理员在后台设置/清除后以 TXT 标记为准，清除写 cleared 覆盖预置）
+const PRESET_WARNINGS={
+  "5ztoken.yunzu.de":{text:"巡查发现该域名用于中转TOKEN服务，属服务条款禁止的违规用途。请于2027年1月2日前停止该用途并解除相关解析指向，逾期停解析、封号且不退款；合规用途可继续使用。",deadline:"2027-01-02"},
+};
+function validEmail(e){return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(e)&&e.length<=254;}
+async function getContactEmail(env,domain){
+  if(!env||!env.CF_API_TOKEN)return null;
+  try{const c=await getTxtContent(env,await contactMarkerName(domain));return c&&validEmail(c)?c:null;}catch{return null;}
+}
+async function getWarning(env,domain){
+  if(env&&env.CF_API_TOKEN){
+    try{
+      const c=await getTxtContent(env,await warnMarkerName(domain));
+      if(c==="cleared")return null;
+      if(c){const i=c.lastIndexOf("|");const text=decodeURIComponent(i>0?c.slice(0,i):c);const deadline=i>0?c.slice(i+1):"";if(text)return {text,deadline};}
+    }catch{}
+  }
+  return PRESET_WARNINGS[domain]||null;
+}
 async function getTxtContent(env,name){
   const {records}=await cfListRecords(env,"haomingzu.com",name,"TXT");
   return records[0]?String(records[0].content).replace(/^"|"$/g,""):null;
@@ -976,7 +997,9 @@ async function handlePanel(request,env,url){
     const f=await request.formData();
     const domain=String(f.get("domain")||"").trim().toLowerCase();
     const code=String(f.get("code")||"").trim().toUpperCase();
+    const email=String(f.get("email")||"").trim().toLowerCase();
     const fail=msg=>panelPage(`<p class="msg">${esc(msg)}</p><p><a href="/panel">返回客户后台</a></p>`);
+    if(!validEmail(email))return fail("请填写正确的联系邮箱（绑定开通必填，仅用于到期/违规通知）。");
     const v=validateBindDomain(domain);
     if(v.error)return fail(v.error);
     if(!/^[A-Z0-9]{12}$/.test(code))return fail("后台码格式不对，应为 12 位大写字母+数字。");
@@ -992,16 +1015,24 @@ async function handlePanel(request,env,url){
       if(v.prefix.length<6&&!info.premium)return fail("这是短名精品，需精品价付款（¥99–299/年）对应的后台码。普通码请绑 6 位及以上名字，或联系 admin@haomingzu.com。");
       const start=todayCN(), expiry=addYears(start,info.years);
       await cfUpsertTxt(env,await boundMarkerName(domain),`v1|${info.hash}|${start}|${expiry}|${info.years}${info.plan==="ns"?"|ns":""}`);
+      try{await cfUpsertTxt(env,await contactMarkerName(domain),email);}catch(e){}
       await cfUpsertTxt(env,await codeMarkerName(info.hash),`used:${domain}`);
       return new Response(null,{status:303,headers:{location:"/panel","set-cookie":`panel=${encodeURIComponent(domain+"|"+code)}; Path=/panel; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`}});
     }catch(e){return fail("绑定失败，请稍后再试或联系 admin@haomingzu.com。");}
   }
   const customer=await authCustomer(request,env);
   if(!customer){
-    return panelPage(`<div class="card"><form method="post"><label>你的域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><label>访问码<input name="code" placeholder="12 位后台码" required></label><div style="display:flex;gap:10px;flex-wrap:wrap"><button formaction="/panel/bind">绑定开通</button><button formaction="/panel/login">登录后台</button></div><p style="margin:12px 0 0">刚付款先点「绑定开通」，绑好后用域名+码点「登录后台」。后台码只能用一次。</p></form></div>
+    return panelPage(`<div class="card"><form method="post"><label>你的域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><label>访问码<input name="code" placeholder="12 位后台码" required></label><label>联系邮箱（绑定开通必填，登录不用填）<input name="email" type="email" placeholder="如 you@example.com"></label><p style="margin:0 0 12px;font-size:14px;color:#555">联系邮箱仅用于到期/违规通知，不作他用。</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button formaction="/panel/bind">绑定开通</button><button formaction="/panel/login">登录后台</button></div><p style="margin:12px 0 0">刚付款先点「绑定开通」，绑好后用域名+码点「登录后台」。后台码只能用一次。</p></form></div>
     <p>刚在爱发电付款还没码？<a href="/claim">凭订单号自助取码</a>。不懂或丢失请联系 admin@haomingzu.com。</p>`);
   }
   let notice="";
+  if(url.pathname==="/panel/contact"&&request.method==="POST"){
+    const f=await request.formData();
+    const email=String(f.get("email")||"").trim().toLowerCase();
+    if(!validEmail(email)) notice="联系邮箱格式不对，请检查后重试。";
+    else if(!env||!env.CF_API_TOKEN) notice="保存暂时不可用，请联系管理员 admin@haomingzu.com。";
+    else{try{await cfUpsertTxt(env,await contactMarkerName(customer.domain),email);notice="联系邮箱已保存，仅用于到期/违规通知。";}catch(e){notice="保存失败，请联系管理员 admin@haomingzu.com。";}}
+  }
   if(url.pathname==="/panel/record/delete"&&request.method==="POST"){
     const f=await request.formData(); const id=String(f.get("id")||"");
     if(!env||!env.CF_API_TOKEN) notice="删除暂时不可用，请联系管理员 admin@haomingzu.com。";
@@ -1053,8 +1084,12 @@ async function handlePanel(request,env,url){
     }catch(e){recordsHtml=`<p class="msg">解析查询暂时失败，请稍后再试或联系管理员。</p>`;}
   }
   const prefix=customer.domain.split(".")[0];
+  const warning=await getWarning(env,customer.domain);
+  const contactEmail=await getContactEmail(env,customer.domain);
   return panelPage(`
+    ${warning?`<div style="background:#fef2f2;border:2px solid #dc2626;color:#991b1b;padding:14px;border-radius:8px;margin:16px 0"><strong>⚠ 警告通知</strong><p style="margin:8px 0 0">${esc(warning.text)}${warning.deadline?`<br>整改期限：${esc(warning.deadline)}`:""}</p></div>`:""}
     ${notice?`<p class="msg">${esc(notice)}</p>`:""}
+    ${contactEmail?`<div class="card"><h2>联系邮箱</h2><p>当前：${esc(contactEmail)}（仅用于到期/违规通知）</p><form method="post" action="/panel/contact"><label>更换联系邮箱<input name="email" type="email" placeholder="如 you@example.com" required></label><button>保存</button></form></div>`:`<div class="card" style="border-color:#f0c36d;background:#fff7e6"><h2>请补填联系邮箱</h2><p>您还没有留下联系邮箱。到期提醒、违规警告需要能联系到您，邮箱仅用于到期/违规通知，不作他用。</p><form method="post" action="/panel/contact"><label>联系邮箱<input name="email" type="email" placeholder="如 you@example.com" required></label><button>保存联系邮箱</button></form></div>`}
     <div class="card"><h2>${esc(customer.domain)}</h2><p>版本：${esc(customer.plan)}<br>开通：${esc(customer.start)}<br>到期：${esc(customer.expiry)}</p>
     <p><a href="https://afdian.com/a/haomingzu" target="_blank" rel="noopener" style="display:inline-block;background:#2563eb;color:#fff;padding:10px 22px;border-radius:8px;text-decoration:none">续费一年 ¥9.9</a></p>
     <p>客户自行续费：点击上方按钮在爱发电付款（解析版 ¥9.9/年），付款后到期自动顺延一年。请付款后联系 admin@haomingzu.com 确认域名，以免续错。</p></div>
@@ -1107,6 +1142,20 @@ async function handleAdminCodes(request,env,url){
     return adminPage(`${status===401?'<p class="msg">请先登录。</p>':""}<form method="post" action="/admin-codes/login"><label>管理员密码<input type="password" name="password" required autocomplete="current-password"></label><button>登录</button></form>`,status);
   }
   let codes=[],genNote="";
+  if(url.pathname==="/admin-codes/warn"&&request.method==="POST"){
+    const f=await request.formData();
+    const domain=String(f.get("domain")||"").trim().toLowerCase();
+    const text=String(f.get("text")||"").trim();
+    const deadline=String(f.get("deadline")||"").trim();
+    const action=String(f.get("action")||"set");
+    try{
+      if(!SUFFIXES.some(z=>domain.endsWith("."+z))) genNote="警告域名后缀不对。";
+      else if(action==="clear"){await cfUpsertTxt(env,await warnMarkerName(domain),"cleared");genNote=`已清除 ${domain} 的警告。`;}
+      else if(!text||text.length>400) genNote="警告文本不能为空且不超过400字。";
+      else if(deadline&&!/^\d{4}-\d{2}-\d{2}$/.test(deadline)) genNote="期限格式应为 YYYY-MM-DD。";
+      else{await cfUpsertTxt(env,await warnMarkerName(domain),encodeURIComponent(text)+"|"+deadline);genNote=`已给 ${domain} 设置警告，客户登录后台顶部可见。`;}
+    }catch(e){genNote="设置警告失败，请稍后再试。";}
+  }
   if(url.pathname==="/admin-codes/generate"&&request.method==="POST"){
     const f=await request.formData();
     const count=String(f.get("count")||"1")==="20"?20:1;
@@ -1175,8 +1224,32 @@ async function handleAdminCodes(request,env,url){
       }
     }catch(e){genNote="添加TXT失败，请稍后再试。";}
   }
+  let custHtml="";
+  try{
+    const domains=new Set(Object.keys(CUSTOMERS));
+    if(env&&env.CF_API_TOKEN){
+      const zid=await cfZoneId(env,"haomingzu.com");
+      const h={authorization:"Bearer "+env.CF_API_TOKEN};
+      for(let page=1;page<=5;page++){
+        const r=await (await fetch(`https://api.cloudflare.com/client/v4/zones/${zid}/dns_records?type=TXT&per_page=100&page=${page}`,{headers:h})).json();
+        if(!r.success)break;
+        for(const rec of (r.result||[])){
+          const c=String(rec.content).replace(/^"|"$/g,"");
+          if(rec.name.startsWith("_code-")&&c.startsWith("used:"))domains.add(c.slice(5));
+        }
+        if(!r.result||r.result.length<100)break;
+      }
+    }
+    const rows=[];
+    for(const d of [...domains].sort()){
+      const em=await getContactEmail(env,d);
+      const wn=await getWarning(env,d);
+      rows.push(`<tr><td style="padding:6px;border-bottom:1px solid #eee;word-break:break-all">${esc(d)}</td><td style="padding:6px;border-bottom:1px solid #eee;word-break:break-all">${em?esc(em):"未留"}</td><td style="padding:6px;border-bottom:1px solid #eee">${wn?`<span style="color:#c00">警告中${wn.deadline?"（期限 "+esc(wn.deadline)+"）":""}</span>`:"无"}</td></tr>`);
+    }
+    custHtml=`<div class="card"><h2>客户与联系邮箱</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th style="text-align:left;padding:6px;border-bottom:1px solid #ddd">域名</th><th style="text-align:left;padding:6px;border-bottom:1px solid #ddd">联系邮箱</th><th style="text-align:left;padding:6px;border-bottom:1px solid #ddd">警告</th></tr>${rows.join("")}</table></div></div><div class="card"><h2>设置/清除后台警告</h2><form method="post" action="/admin-codes/warn"><label>客户域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><label>警告文本<textarea name="text" rows="3" placeholder="如：巡查发现违规用途，请于期限前整改，逾期停解析封号不退款。"></textarea></label><label>整改期限<input name="deadline" placeholder="如 2027-01-02"></label><button name="action" value="set">设置警告</button><button class="ghost" name="action" value="clear">清除警告</button></form><p>警告显示在客户后台顶部红色横幅。清除后预置警告也不再显示。</p></div>`;
+  }catch(e){custHtml=`<p class="msg">客户列表查询失败。</p>`;}
   const list=(genNote?`<p class="msg">${esc(genNote)}</p>`:"")+(codes.length?`<div class="card"><h2>已生成 ${codes.length} 个后台码</h2><textarea id="codes" rows="${Math.min(codes.length,20)}" readonly>${codes.join("\n")}</textarea><br><button type="button" onclick="var t=document.getElementById('codes');t.select();if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(function(){document.getElementById('copied').textContent='已复制';});}else{document.execCommand('copy');document.getElementById('copied').textContent='已复制';}">复制全部</button><span id="copied"></span><ul>${codes.map(c=>`<li><code>${c}</code></li>`).join("")}</ul></div>`:"");
-  return adminPage(`${list}<div class="card"><h2>生成后台码</h2><form method="post" action="/admin-codes/generate"><label>码类型<select name="kind" style="width:100%;padding:10px;margin:6px 0 14px"><option value="normal">解析版码 ¥9.9/年</option><option value="ns">NS版码 ¥19.9/年</option><option value="premium">短名精品码</option></select></label><button name="count" value="1">生成 1 个</button><button class="ghost" name="count" value="20">批量生成 20 个</button></form><p>12 位大写字母+数字。生成后发给客户，客户在客户后台填域名+后台码点「绑定开通」自助开通，码只能用一次。</p></div><div class="card"><h2>解绑域名</h2><form method="post" action="/admin-codes/unbind"><label>域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><button class="ghost">解绑释放</button></form></div><div class="card"><h2>设置A记录</h2><form method="post" action="/admin-codes/set-a"><label>完整主机名<input name="name" placeholder="如 abc123.yunzu.de" required></label><label>IPv4地址<input name="content" placeholder="如 1.2.3.4" required></label><label style="display:block;margin:6px 0 14px"><input type="checkbox" name="proxied" style="width:auto"> 橙云代理（不勾=灰云直连）</label><button>设置A记录</button></form></div><div class="card"><h2>加TXT验证记录</h2><form method="post" action="/admin-codes/dns"><label>完整主机名<input name="name" placeholder="如 _dnspodcheck.yunzu.de" required></label><label>TXT值<input name="content" required></label><button>添加TXT</button></form></div><p><a href="/admin-codes/logout">退出登录</a></p>`);
+  return adminPage(`${list}${custHtml}<div class="card"><h2>生成后台码</h2><form method="post" action="/admin-codes/generate"><label>码类型<select name="kind" style="width:100%;padding:10px;margin:6px 0 14px"><option value="normal">解析版码 ¥9.9/年</option><option value="ns">NS版码 ¥19.9/年</option><option value="premium">短名精品码</option></select></label><button name="count" value="1">生成 1 个</button><button class="ghost" name="count" value="20">批量生成 20 个</button></form><p>12 位大写字母+数字。生成后发给客户，客户在客户后台填域名+后台码点「绑定开通」自助开通，码只能用一次。</p></div><div class="card"><h2>解绑域名</h2><form method="post" action="/admin-codes/unbind"><label>域名<input name="domain" placeholder="如 abc123.yunzu.de" required></label><button class="ghost">解绑释放</button></form></div><div class="card"><h2>设置A记录</h2><form method="post" action="/admin-codes/set-a"><label>完整主机名<input name="name" placeholder="如 abc123.yunzu.de" required></label><label>IPv4地址<input name="content" placeholder="如 1.2.3.4" required></label><label style="display:block;margin:6px 0 14px"><input type="checkbox" name="proxied" style="width:auto"> 橙云代理（不勾=灰云直连）</label><button>设置A记录</button></form></div><div class="card"><h2>加TXT验证记录</h2><form method="post" action="/admin-codes/dns"><label>完整主机名<input name="name" placeholder="如 _dnspodcheck.yunzu.de" required></label><label>TXT值<input name="content" required></label><button>添加TXT</button></form></div><p><a href="/admin-codes/logout">退出登录</a></p>`);
 }
 
 // ---- 爱发电自动发码 /webhook/afdian + /claim ----
