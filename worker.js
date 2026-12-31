@@ -862,6 +862,7 @@ async function warnMarkerName(domain){return "_warn-"+(await sha256hex("warn:"+d
 // 预置警告（管理员在后台设置/清除后以 TXT 标记为准，清除写 cleared 覆盖预置）
 const PRESET_WARNINGS={
   "5ztoken.yunzu.de":{text:"巡查发现该域名用于中转TOKEN服务，属服务条款禁止的违规用途。请于2027年1月6日前停止该用途并解除相关解析指向，逾期停解析、封号且不退款；合规用途可继续使用。",deadline:"2027-01-06"},
+  "188294.yunzu.de":{text:"巡查发现该域名运行盲盒开盒抽奖玩法，属服务条款禁止的变相博彩（盲盒抽奖、拆卡、竞猜等）。请于2027年1月7日前下线该玩法或迁走域名，逾期停解析、封号且不退款；合规用途可继续使用。",deadline:"2027-01-07"},
 };
 function validEmail(e){return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(e)&&e.length<=254;}
 async function getContactEmail(env,domain){
